@@ -1,0 +1,11 @@
+{
+  "name": "Mój plan",
+  "short_name": "Mój plan",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1726",
+  "theme_color": "#4fb3e8",
+  "lang": "pl",
+  "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}]
+}
