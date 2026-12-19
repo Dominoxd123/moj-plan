@@ -17,7 +17,8 @@
 :root{color-scheme:light dark;--bg:#f4f8fb;--card:#fff;--ink:#10223a;--mute:#5b6b80;--sky:#4fb3e8;--skyd:#2b8fc4;--line:#dde6ee;--acc:#ff7a1a;--soft:#e8f3fa;--bad:#c0392b}
 @media (prefers-color-scheme:dark){:root{--bg:#0b1726;--card:#12233a;--ink:#e8f1f8;--mute:#9bb0c4;--skyd:#4fb3e8;--line:#21364f;--soft:#16304b;--bad:#ff8a7a}}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;overflow-x:clip}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;overflow-x:clip;height:100%}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
 h1,h2,h3,.big{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif;line-height:1.1;margin:0;font-weight:700;letter-spacing:-.01em}
 button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -25,7 +26,7 @@ button,input,select{font:inherit;color:inherit}
 .wrap{max-width:640px;margin:0 auto;padding:0 14px}
 
 /* górny pasek */
-.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(env(safe-area-inset-top) + 10px) 0 8px;border-bottom:1px solid var(--line)}
+.top{flex:none;z-index:5;background:var(--bg);padding:calc(env(safe-area-inset-top) + 10px) 0 8px;border-bottom:1px solid var(--line)}
 .top .row{display:flex;align-items:center;gap:8px}
 .top h1{font-size:22px;flex:1}
 .dnav{display:flex;gap:6px}
@@ -33,7 +34,8 @@ button,input,select{font:inherit;color:inherit}
 .pill.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .sub{color:var(--mute);font-size:14px;margin-top:2px}
 
-main{padding:14px 0 calc(env(safe-area-inset-bottom) + 92px)}
+#scroller{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+main{padding:14px 14px 28px}
 .tab{display:none}.tab.on{display:block}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
 .card h2{font-size:20px;margin-bottom:8px}
@@ -133,12 +135,12 @@ ul.tips li{margin:4px 0}
 .del{flex:none;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--mute);cursor:pointer}
 
 /* dolna nawigacja */
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(env(safe-area-inset-bottom) + 6px);display:flex;justify-content:center}
+nav.tabs{flex:none;z-index:6;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(env(safe-area-inset-bottom) + 6px);display:flex;justify-content:center}
 nav.tabs .in{display:flex;width:100%;max-width:640px}
 nav.tabs button{flex:1;border:0;background:none;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600;color:var(--mute);cursor:pointer}
 nav.tabs button svg{width:24px;height:24px}
 nav.tabs button.on{color:var(--skyd)}
-#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 84px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 80px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
 #toast.on{opacity:1}
 /* postęp */
 .chart{width:100%;height:auto;display:block;touch-action:manipulation}
@@ -176,7 +178,7 @@ nav.tabs button.on{color:var(--skyd)}
  </div>
 </div>
 
-<main class="wrap">
+<div id="scroller"><main class="wrap">
 
 <!-- DZIŚ -->
 <section class="tab on" id="t-dzis">
@@ -196,8 +198,8 @@ nav.tabs button.on{color:var(--skyd)}
  </div>
  <div class="card">
   <h2>Ten tydzień</h2>
+  <p class="note">Dotknij dnia, żeby go otworzyć. Szczegóły i wykresy są w zakładce Postęp.</p>
   <div class="week" id="week"></div>
-  <div class="sum" id="sum"></div>
  </div>
 </section>
 
@@ -313,7 +315,7 @@ nav.tabs button.on{color:var(--skyd)}
   <div class="pair"><div><h3>Trading</h3><div id="ch-trad"></div></div><div><h3>Robot</h3><div id="ch-robot"></div></div></div>
  </div>
 </section>
-</main>
+</main></div>
 
 <nav class="tabs" aria-label="Zakładki">
  <div class="in">
@@ -518,7 +520,7 @@ function renderDzis(){
  for(const k of ks){const L=(S.days[k]||{}).logs||{},dd=(S.days[k]||{}).done||{};tr+=+L.trad||0;ro+=+L.robot||0;cz+=+L.czyt||0;if(+L.waga)w.push(+L.waga);if(dd.domA)dom++;if(dd.domB)dom++;if(minOk(k))mins++}
  const f=n=>String(Math.round(n*10)/10).replace('.',',');
  const items=[[f(tr)+' h','trading (cel ok. 4)'],[f(ro)+' h','robot (cel ok. 5)'],[dom+' / 2','treningi w domu'],[mins+' / 7','dni z minimum'],[cz+' min','czytania'],[w.length?f(w.reduce((a,b)=>a+b)/w.length)+' kg':'–','średnia waga']];
- $('sum').innerHTML=items.map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+
 }
 
 /* ---------- jedzenie ---------- */
@@ -655,7 +657,7 @@ for(const [id,nm] of [['ch-trad','trading'],['ch-robot','robot']])$(id).addEvent
 /* ---------- render i zdarzenia ---------- */
 function render(){renderHead();if(tab==='dzis')renderDzis();if(tab==='jedz')renderJedz();if(tab==='zak')renderZak();if(tab==='kasa')renderKasa();if(tab==='post')renderPost()}
 document.querySelector('nav.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;
- document.querySelectorAll('nav.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='t-'+tab));window.scrollTo(0,0);render()});
+ document.querySelectorAll('nav.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='t-'+tab));$('scroller').scrollTop=0;render()});
 $('prev').onclick=()=>{cur=add(cur,-1);render()};$('next').onclick=()=>{cur=add(cur,1);render()};$('today').onclick=()=>{cur=key(new Date());render()};
 $('kuba').onclick=()=>{const d=day(cur);d.kuba=!d.kuba;save();render()};
 $('tasks').addEventListener('click',e=>{const b=e.target.closest('.task');if(!b)return;const d=day(cur);d.done=d.done||{};d.done[b.dataset.id]=!d.done[b.dataset.id];save();renderDzis()});
