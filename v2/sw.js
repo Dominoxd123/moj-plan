@@ -89,7 +89,8 @@ self.addEventListener('fetch', (e) => {
     const siec = zSieci(request);
     siec.catch(() => {});
     // Przy słabym zasięgu nie czekamy w nieskończoność.
-    const zPamieci = async () => (await caches.match(request, { ignoreSearch: true })) || (request.mode === 'navigate' ? caches.match('./index.html') : undefined);
+    // Tylko z własnej pamięci: pierwsza aplikacja zapamiętuje też nasze pliki, ale już ich nie odświeża.
+    const zPamieci = async () => { const c = await caches.open(PAMIEC); return (await c.match(request, { ignoreSearch: true })) || (request.mode === 'navigate' ? c.match('./index.html') : undefined); };
     try {
       const odp = await Promise.race([siec, new Promise((r) => { setTimeout(r, CZEKAJ); })]);
       return odp || (await zPamieci()) || siec;

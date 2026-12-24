@@ -21,6 +21,11 @@ test('sw.js zna wszystkie pliki i ma aktualną wersję', () => {
   assert.deepEqual([...sw.matchAll(/'\.\/(.+)',/g)].map((x) => x[1]), pliki);
 });
 
+// Pierwsza aplikacja działa piętro wyżej i zapamiętuje też nasze pliki, więc wspólnej pamięci nie wolno czytać.
+test('sw.js czyta tylko z własnej pamięci', () => {
+  assert.ok(!/caches\.match\(/.test(readFileSync(new URL('sw.js', v2), 'utf8')));
+});
+
 test('szlak zaczyna się w lesie i kończy na szczycie', () => {
   assert.deepEqual([naSzlaku(0).x, naSzlaku(0).y], [38, 322]);
   assert.deepEqual([naSzlaku(1).x, naSzlaku(1).y], [212, 76]);
