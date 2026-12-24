@@ -45,6 +45,12 @@ const stopkaDnia = (m) => {
     <button class="przycisk" data-akcja="zamykanie" data-k="${m.klucz}">${m.zamkniety ? 'Popraw' : 'Zamknij dzień'}</button></section>`;
 };
 
+// Krótki blok na wstędze mieści jedno słowo: „Basen: skoki” → „Basen”, „Konsultacje: chemia” → „Chemia”.
+const naWstedze = (b) => {
+  const [przed, po] = b.tytul.split(': ');
+  if (b.dl >= 120 || !po) return b.tytul;
+  return przed.length <= 8 ? przed : po[0].toUpperCase() + po.slice(1);
+};
 const wstega = (m) => {
   if (!m.os.length) return '';
   const od = m.os[0].od, doo = m.os.at(-1).do, zakres = doo - od;
@@ -52,7 +58,7 @@ const wstega = (m) => {
   const godziny = [];
   for (let g = Math.ceil(od / 60); g * 60 < doo; g += 1) godziny.push(g);
   return `<section class="wstega"><div class="tytul"><h2>Twój dzień</h2>${przyciskOpoznienia(m)}</div>
-    <div class="tasma"><div class="bloki-dnia">${m.os.map((b) => `<span class="blok ${b.typ} ${b.kiedy}" data-blok="${b.id}" title="${b.godzina}–${b.koniec} ${esc(b.co)}" style="left:${x(b.od)};width:${(100 * b.dl / zakres).toFixed(3)}%">${b.dl >= 60 && b.typ !== 'dojazd' ? `<b>${esc(b.tytul)}</b>` : ''}</span>`).join('')}
+    <div class="tasma"><div class="bloki-dnia">${m.os.map((b) => `<span class="blok ${b.typ} ${b.kiedy}" data-blok="${b.id}" title="${b.godzina}–${b.koniec} ${esc(b.co)}" style="left:${x(b.od)};width:${(100 * b.dl / zakres).toFixed(3)}%">${b.dl >= 60 && b.typ !== 'dojazd' ? `<b>${esc(naWstedze(b))}</b>` : ''}</span>`).join('')}
       ${m.minuta >= od && m.minuta < doo ? `<i class="igla" style="left:${x(m.minuta)}"><b>${m.godzina}</b></i>` : ''}</div>
       <div class="godziny" aria-hidden="true">${godziny.map((g) => `<span class="${g % 3 ? 'gesta' : ''}" style="left:${x(g * 60)}">${g}</span>`).join('')}</div></div>
     <p class="legenda">${['stale', 'dojazd', 'elastyczne', 'posilek', 'rutyna', 'zapas', 'wolne'].map((t) => `<span><i class="blok ${t}"></i>${NAZWY_TYPOW[t]}</span>`).join('')}</p></section>`;

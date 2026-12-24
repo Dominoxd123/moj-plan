@@ -13,8 +13,8 @@ const przerwa = (id, od, doo) => {
 };
 
 // Wypada trening razem z dojazdami. Jeśli wcześniej jest szkoła, powrót do domu wypada zaraz po niej,
-// tak długi jak w planie, a reszta to czas wolny.
-export function bezTreningu(os) {
+// a reszta to czas wolny. Z treningu bywa bliżej niż ze szkoły, stąd poprawka na drogę.
+export function bezTreningu(os, doDrogi = 0) {
   const t = os.findIndex(jestTrening);
   if (t < 0) return os;
   let a = os[t - 1]?.typ === 'dojazd' ? t - 1 : t;
@@ -24,8 +24,9 @@ export function bezTreningu(os) {
   let od = os[a].od;
   const koniec = os[b].do, nowe = [];
   if (pozaDomem && b > t) {
-    nowe.push({ ...os[b], od, do: od + dl(os[b]), odPlan: od });
-    od += dl(os[b]);
+    const ile = Math.min(koniec - od, Math.max(5, dl(os[b]) + doDrogi));
+    nowe.push({ ...os[b], od, do: od + ile, odPlan: od, dlPlan: ile });
+    od += ile;
   }
   if (od < koniec) nowe.push(przerwa(`${os[t].id}-wolne`, od, koniec));
   return [...os.slice(0, a), ...nowe, ...os.slice(b + 1)];
@@ -41,6 +42,16 @@ function dojazdy(dane) {
     if (os[t + 1]?.typ === 'dojazd') powrot.push(min(os[t + 1]));
   }
   return { tam: tam.length ? Math.min(...tam) : 0, powrot: powrot.length ? Math.min(...powrot) : 0 };
+}
+
+// O ile dłużej wraca się ze szkoły niż z treningu, według dni, w których po szkole jest od razu dom.
+export function roznicaDrogi(dane, obszar) {
+  const { powrot } = dojazdy(dane), drogi = [];
+  for (const os of Object.values(dane.tydzienSzkolny.dni)) {
+    const i = os.findLastIndex((b) => b.typ === 'stale' && b.obszar === obszar);
+    if (i >= 0 && os[i + 1]?.typ === 'dojazd' && !(os[i + 2] && jestTrening(os[i + 2]))) drogi.push(naMinuty(os[i + 1].do) - naMinuty(os[i + 1].od));
+  }
+  return powrot && drogi.length ? Math.min(...drogi) - powrot : 0;
 }
 
 // Podpowiedź godzin z danych: sobota ma własne, reszta dni zwykłe godziny klubu.
@@ -127,7 +138,10 @@ export function roznice(stare, nowe) {
 export function zTreningiem(dane, plan, dzien) {
   if (typeof dzien.treningKlub !== 'boolean' || dzien.treningKlub === czyTreningKlub(dane, plan.klucz)) return plan;
   const stale = plan.stale.filter((s) => s.obszar !== 'trening');
-  if (!dzien.treningKlub) return { ...plan, os: bezTreningu(plan.os), stale };
+  if (!dzien.treningKlub) {
+    const t = plan.os.findIndex(jestTrening), przed = plan.os[t - 1]?.typ === 'dojazd' ? plan.os[t - 2] : plan.os[t - 1];
+    return { ...plan, os: bezTreningu(plan.os, roznicaDrogi(dane, przed?.obszar)), stale };
+  }
   const g = dzien.trening;
   const wstawiony = g && plan.os.length ? wstawTrening(dane, plan.os, g).os : null;
   return wstawiony ? { ...plan, os: wstawiony, stale }

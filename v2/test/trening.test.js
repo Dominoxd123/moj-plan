@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { przyklad } from './przyklad.js';
 import { bledyOsi, planDnia } from '../js/silnik/plan.js';
-import { bezTreningu, godzinyTreningu, roznice, wstawTrening, zTreningiem } from '../js/silnik/trening.js';
+import { bezTreningu, godzinyTreningu, roznicaDrogi, roznice, wstawTrening, zTreningiem } from '../js/silnik/trening.js';
 import { rutynaWieczor } from '../js/silnik/rutyny.js';
 import { zadaniaDnia } from '../js/silnik/zadania.js';
 import { pustyStan } from '../js/silnik/stan.js';
@@ -21,6 +21,18 @@ test('bez treningu: po szkole od razu powrót, reszta to czas wolny', () => {
 test('bez treningu z domu: znikają oba dojazdy i pakowanie torby', () => {
   const os = bezTreningu(osZ([[12, 13, 'elastyczne', 'Nauka', 'szkola'], [13, 14, 'zapas', 'Torba na trening'], [14, 15, 'dojazd', 'Na basen'], [15, 16, 'stale', 'Trening', 'trening'], [16, 17, 'dojazd', 'Powrót'], [17, 18, 'posilek', 'Kolacja']]));
   assert.deepEqual(krotko(os), ['12:00 Nauka', '13:00 Czas wolny', '17:00 Kolacja']);
+});
+
+test('bez treningu powrót trwa tyle, co ze szkoły, a nie z treningu', () => {
+  const b = (od, doo, typ, obszar) => ({ od, do: doo, typ, co: typ, obszar });
+  const d = { tydzienSzkolny: { dni: {
+    pon: [b('8:00', '14:00', 'stale', 'szkola'), b('14:00', '14:40', 'dojazd'), b('14:40', '16:00', 'stale', 'trening'), b('16:00', '16:15', 'dojazd')],
+    wt: [b('8:00', '14:00', 'stale', 'szkola'), b('14:00', '14:25', 'dojazd'), b('14:25', '15:00', 'posilek')],
+  } } };
+  assert.deepEqual([roznicaDrogi(d, 'szkola'), roznicaDrogi(d, 'nauka')], [10, 0]);
+  const os = bezTreningu(osZ([[8, 14, 'stale', 'Zajęcia', 'szkola'], [14, 15, 'dojazd', 'Na basen'], [15, 16, 'stale', 'Trening', 'trening'], [16, 17, 'dojazd', 'Powrót']]), 10);
+  assert.deepEqual(krotko(os), ['8:00 Zajęcia', '14:00 Powrót', '15:10 Czas wolny']);
+  assert.deepEqual(bledyOsi(os), []);
 });
 
 test('przełącznik zmienia plan, zadania i rutynę wieczorną', () => {

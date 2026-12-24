@@ -114,10 +114,10 @@
 /* Wstęga dnia: szerokość to prawdziwy czas */
 .tasma { margin-top: 26px; }
 .bloki-dnia { position: relative; height: 62px; }
-.bloki-dnia .blok { position: absolute; top: 0; bottom: 0; box-shadow: inset -1.5px 0 var(--tlo-karty); display: flex; align-items: center; padding: 0 7px; overflow: hidden; }
+.bloki-dnia .blok { position: absolute; top: 0; bottom: 0; box-shadow: inset -1.5px 0 var(--tlo-karty); display: flex; align-items: center; padding: 0 5px; overflow: hidden; }
 .bloki-dnia .blok:first-child { border-radius: 10px 0 0 10px; }
 .bloki-dnia .blok:nth-last-child(1 of .blok) { border-radius: 0 10px 10px 0; }
-.bloki-dnia .blok b { display: none; font-weight: 500; font-size: 14px; line-height: 1.15; }
+.bloki-dnia .blok b { display: none; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 500; font-size: 13px; line-height: 1.15; }
 .blok.stale { background: var(--b-stale); color: var(--tlo-karty); }
 .blok.elastyczne { background: var(--b-elastyczne); color: var(--na-bloku, #fff); }
 .blok.posilek { background: var(--b-posilek); }
