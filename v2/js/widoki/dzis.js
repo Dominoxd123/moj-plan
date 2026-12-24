@@ -116,7 +116,6 @@ export const ekranDzis = (m, otwarte) => `${nawigacja()}
 </main>`;
 
 const CO_BEDZIE = {
-  jedzenie: 'Posiłki na dziś, makro, mikroskładniki i lista zakupów.',
   wyglad: 'Rutyny na cały tydzień, półka z kosmetykami, treningi z seriami i rekordy.',
   kasa: 'Budżety, wydatki w dwóch stuknięciach i ścieżki do celów.',
   postep: 'Profil drogi, zdobyte szczyty, wykresy i wnioski o Tobie.',

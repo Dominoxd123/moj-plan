@@ -1,0 +1,117 @@
+/* Zakładka Jedzenie i lista zakupów */
+.segment { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; padding: 4px; border-radius: 14px; background: color-mix(in srgb, var(--linia) 55%, transparent); }
+.segment button { min-height: 44px; padding: 0 12px; border-radius: 10px; text-align: center; font-weight: 500; line-height: 1.15; }
+.segment [aria-pressed="true"] { background: var(--atrament); color: var(--tlo-karty); }
+.segment.na-scenie { background: rgb(255 255 255 / .1); color: #cdd6e8; }
+.segment.na-scenie [aria-pressed="true"] { background: var(--na-scenie); color: #14264a; }
+
+.plaska { display: grid; gap: 16px; padding: calc(18px + env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) 20px max(18px, env(safe-area-inset-left)); border-bottom: 5px solid #6b4420; }
+.plaska .powitanie { padding-right: 0; }
+.plaska .licznik > p:not(.duza) { color: #cdd6e8; margin-bottom: 8px; }
+.plaska .licznik > p:last-child { margin-bottom: 0; }
+.duza { font: 400 58px/.95 var(--tytul); letter-spacing: -.04em; font-variant-numeric: lining-nums; margin-bottom: 6px; }
+.duza i { font-style: normal; font-size: .42em; letter-spacing: 0; }
+.duza.tekst { font-size: 44px; letter-spacing: -.02em; }
+.makro { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.makro li { display: grid; gap: 4px; align-content: start; font-size: 14px; color: #cdd6e8; }
+.makro b { font-weight: 500; font-size: 15px; color: var(--na-scenie); font-variant-numeric: tabular-nums; }
+.jedzenie .pasek { display: block; height: 5px; border-radius: 3px; background: var(--linia); overflow: hidden; }
+.pasek i { display: block; height: 100%; border-radius: 3px; background: var(--mosiadz); }
+.jedzenie .scena .pasek { background: rgb(255 255 255 / .2); }
+.odstep { margin-top: 8px; }
+.gotowe { font-weight: 500; color: var(--zielony); }
+
+.posilki { margin-top: 8px; }
+.posilek { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 4px; border-top: 1px solid var(--linia); }
+.posilek:first-child { border-top: 0; }
+.tyk { display: grid; place-items: center start; min-height: 76px; align-self: start; }
+.posilek .kroki summary { min-height: 76px; }
+.posilek .kroki b { font-size: 17px; }
+.skladniki li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid var(--linia); }
+.skladniki small { text-align: right; flex: none; max-width: 55%; }
+.posilek .podpis { padding: 8px 0; border-top: 1px solid var(--linia); }
+.przepis { padding-bottom: 10px; }
+.przepis b { font-weight: 600; font-size: inherit !important; }
+.posilek details > .przycisk { margin-bottom: 14px; }
+.wolne-pory { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 12px; border-top: 1px solid var(--linia); }
+
+.mikroskladniki .segment { margin: 12px 0 6px; }
+.mikroskladniki > .podpis { margin-top: 8px; }
+.mikro { display: grid; grid-template-columns: minmax(0, 1fr) auto 84px; gap: 5px 12px; align-items: baseline; width: 100%; min-height: 54px; padding: 9px 0; border-top: 1px solid var(--linia); }
+.mikro > span:first-child { font-weight: 500; }
+.mikro b { grid-column: 2 / -1; }
+.mikro .pasek { grid-column: 1 / 3; }
+.mikro b { font-weight: 500; font-variant-numeric: tabular-nums; text-align: right; }
+.mikro b small { font-weight: 400; }
+.mikro .pasek { align-self: center; }
+.mikro em { font-style: normal; font-size: 13.5px; text-align: right; color: var(--mosiadz-tekst); }
+.mikro.dobrze em { color: var(--zielony); }
+.mikro.dobrze .pasek i { background: var(--zielony); }
+.mikro.prawie .pasek i { background: color-mix(in srgb, var(--mosiadz) 60%, var(--zielony)); }
+
+.kuchnia > p { margin-top: 8px; }
+.mroz { padding: 12px 14px; border-radius: var(--rog); background: var(--mosiadz-pole); color: var(--na-mosiadzu); }
+.kuchnia b { font-weight: 600; }
+.kuchnia > details { margin-top: 12px; }
+.tydzien-kuchni { margin: 0; }
+.tydzien-kuchni div { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 10px; padding: 8px 0; border-top: 1px solid var(--linia); }
+.tydzien-kuchni dt { color: var(--cichy); }
+.tydzien-kuchni .ten dt { color: var(--atrament); font-weight: 600; }
+.tydzien-kuchni dd { margin: 0; display: grid; gap: 4px; }
+.zasady { display: grid; gap: 6px; padding-top: 12px; border-top: 1px solid var(--linia); }
+.zasady li { padding-left: 16px; position: relative; }
+.zasady li::before { content: ""; position: absolute; left: 0; top: .7em; width: 8px; height: 1px; background: var(--mosiadz-tekst); }
+
+/* Zakupy */
+.pasek-zakupow { display: grid; gap: 10px; }
+.pasek-zakupow .segment { background: var(--tlo-karty); }
+.pasek-zakupow .podpis { padding: 0 4px; }
+.lista-zakupow .suma { display: grid; justify-items: end; }
+.suma b { font: 500 22px/1.2 var(--tytul); font-variant-numeric: lining-nums; }
+.lista-zakupow > .podpis { margin: 4px 0; }
+.zakup { min-height: 56px; border-top: 1px solid var(--linia); }
+.zakup .nazwa { display: grid; }
+.zakup > b { font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.zakup[aria-pressed="true"] .nazwa > span { text-decoration: line-through; text-decoration-color: var(--linia-mocna); }
+.zakup[aria-pressed="true"] > b { color: var(--cichy); }
+.popraw { display: grid; grid-template-columns: minmax(0, 1fr) 82px 92px; gap: 8px; align-items: end; padding: 10px 0; border-top: 1px solid var(--linia); }
+.popraw p { display: grid; align-self: center; overflow-wrap: anywhere; }
+.popraw p b { font-weight: 500; }
+.popraw .wejscie { padding-right: 0; }
+.popraw input { padding: 0 10px; text-align: right; }
+
+/* Okna */
+.zamiany button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 58px; padding: 8px 12px; border: 1px solid var(--linia); border-radius: var(--rog); }
+.zamiany { display: grid; gap: 8px; }
+.zamiany span { display: grid; }
+.zamiany b { font-weight: 600; }
+.zamiany i { font-style: normal; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.zamiany [aria-pressed="true"] { border-color: var(--atrament); box-shadow: inset 0 0 0 1px var(--atrament); }
+.duza-liczba { font: 400 44px/1 var(--tytul); font-variant-numeric: lining-nums; }
+.duza-liczba small { font: 400 15px/1.4 var(--tekst); }
+.zrodla { display: grid; gap: 10px; }
+.zrodla li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; }
+.zrodla b { font-weight: 500; font-variant-numeric: tabular-nums; }
+.zrodla .pasek { grid-column: 1 / -1; height: 4px; border-radius: 2px; background: var(--linia); overflow: hidden; }
+
+@media (max-width: 1023px) { .lista-zakupow:not(.wybrana) { display: none; } }
+@media (min-width: 1024px) {
+  .plaska { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1.5fr); gap: 16px 40px; align-items: center; padding: 26px 40px 28px; }
+  .plaska .powitanie { grid-column: 1; }
+  .plaska .segment { grid-column: 1; grid-row: 2; max-width: 280px; }
+  .plaska .licznik { grid-column: 2; grid-row: 1 / 3; }
+  .plaska .makro { grid-column: 3; grid-row: 1 / 3; gap: 24px; }
+  .makro li { font-size: 15px; }
+  .makro b { font-size: 19px; }
+  .pasek-zakupow { grid-template-columns: minmax(0, 1fr) auto; align-items: center; order: 1; }
+  .jedzenie .kolumny { grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr); }
+  .jedzenie .zakupy { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
+  .lista-mikro { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); column-gap: 32px; }
+  .mikroskladniki .segment { max-width: 340px; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .plaska .makro { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .plaska .makro li { grid-template-columns: minmax(0, 1fr) auto; }
+  .plaska .makro b { font-size: 15px; }
+  .plaska .makro .pasek { grid-column: 1 / -1; }
+}

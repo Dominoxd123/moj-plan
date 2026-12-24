@@ -13,9 +13,13 @@ import { dolaczStare } from './silnik/migracja.js';
 import { pokazLiczbe } from './silnik/liczby.js';
 import { KLUCZ_STANU, wczytaj, zapiszDane, zapiszStan } from './magazyn.js';
 import { modelDzis } from './widoki/dzis-model.js';
+import { kluczeMikro, modelJedzenia, wartosciMikro } from './widoki/jedzenie-model.js';
+import { ekranJedzenie, sumaListy } from './widoki/jedzenie.js';
+import { PORY, bezWartosci, coPodniesie, mikroskladniki, posilkiDnia, sumaPosilku, ustawZjedzone, zamienPosilek, zrodlaSkladnika } from './silnik/jedzenie.js';
+import { odznaczListe, poprawZakup, przelaczKupione, zakupy } from './silnik/zakupy.js';
 import { ekranDzis, ekranStartowy, ekranWkrotce } from './widoki/dzis.js';
 import { nowaGora } from './widoki/gora.js';
-import { INNY, gotowySprawdzian, krotkaData, oknoCiezko, oknoOpoznienia, oknoPytania, oknoSloika, oknoSprawdzianu, oknoSzczytu, oknoTreningu, oknoUstawien, oknoWyniku, oknoZamykania, podgladTreningu } from './widoki/okna.js';
+import { INNY, gotowySprawdzian, krotkaData, oknoCiezko, oknoMikro, oknoOpoznienia, oknoPytania, oknoSloika, oknoSprawdzianu, oknoSzczytu, oknoTreningu, oknoUstawien, oknoWyniku, oknoZamiany, oknoZamykania, podgladTreningu } from './widoki/okna.js';
 
 const korzen = document.getElementById('aplikacja'), okno = document.getElementById('okno'), napis = document.getElementById('komunikat');
 const gora = nowaGora();
@@ -23,6 +27,8 @@ const otwarte = new Set();
 const zegar = () => new Date();
 let { dane, stan } = wczytaj(localStorage);
 let ekran = 'dzis', klucz = kluczDnia(zegar()), dzisiaj = klucz, odRazu = true, toast, odliczanie, naTak;
+// Co jest wybrane w zakładce Jedzenie.
+const wJedzeniu = { zakladka: 'posilki', mikro: 'tydzien', lista: null, edycja: false };
 // Otwarte okno: rodzaj i to, co w nim już ustawiono.
 let o = null;
 
@@ -50,7 +56,7 @@ function rysuj() {
     return null;
   }
   const m = modelDzis({ dane, stan, teraz: zegar(), klucz });
-  if (ekran !== 'dzis') {
+  if (!['dzis', 'jedzenie'].includes(ekran)) {
     korzen.innerHTML = ekranWkrotce(ekran);
     korzen.querySelector('[data-gora]').append(gora.svg);
     gora.ustaw(m.procent, true);
@@ -61,6 +67,12 @@ function rysuj() {
   const znacznik = fokus && korzen.contains(fokus) ? (fokus.id ? `#${fokus.id}` : `[data-akcja="${fokus.dataset.akcja}"]${['id', 'k', 'pole', 'v'].filter((a) => fokus.dataset[a]).map((a) => `[data-${a}="${CSS.escape(fokus.dataset[a])}"]`).join('')}`) : null;
   const pisane = korzen.querySelector('#w-sloik')?.value;
   const byly = new Map([...korzen.querySelectorAll('[data-blok]')].map((e) => [e.dataset.blok, e.getBoundingClientRect()]));
+  if (ekran === 'jedzenie') {
+    korzen.innerHTML = ekranJedzenie(modelJedzenia({ dane, stan, teraz: zegar(), klucz, widok: wJedzeniu }), m.tydzien, otwarte);
+    odRazu = true;
+    if (znacznik) korzen.querySelector(znacznik)?.focus({ preventScroll: true });
+    return m;
+  }
   korzen.innerHTML = ekranDzis(m, otwarte);
   korzen.querySelector('[data-gora]').append(gora.svg);
   if (pisane) korzen.querySelector('#w-sloik').value = pisane;
@@ -85,6 +97,8 @@ function rysujOkno() {
     opoznienie: () => oknoOpoznienia({ os: zadaniaDnia(dane, stan, klucz).plan.os, minuta: minutaDnia(zegar()), ile: o.ile }),
     trening: () => oknoTreningu(o),
     sprawdzian: () => oknoSprawdzianu(o),
+    zamiana: () => oknoZamiany(o),
+    skladnik: () => oknoMikro(o),
     zamykanie: () => oknoZamykania({ ...o, proba: przymierz(dane, stan, o.klucz, wybrane()) }),
     wynik: () => oknoWyniku({ ...o, droga: droga(metry(dane, stan)), seria: seria(dane, stan, zegar()), propozycje: propozycje(dane, stan, zegar()).filter((p) => !p.fakt.startsWith('szczyt-')) }),
     szczyt: () => oknoSzczytu({ ...stan.szczyty[o.id], szczyt: SZCZYTY.find((s) => s.id === o.id), nastepny: SZCZYTY[SZCZYTY.findIndex((s) => s.id === o.id) + 1], wSloiku: !propozycje(dane, stan, zegar()).some((p) => p.fakt === `szczyt-${o.id}`) }),
@@ -117,6 +131,13 @@ function dodajTrening(godziny) {
   schowajOkno();
   zmien();
   powiedz('Trening dodany. Plan i rutyna wieczorna zmienione.');
+}
+
+function zamienNa(id) {
+  zamienPosilek(dane, stan, klucz, o.pora, id);
+  schowajOkno();
+  zmien();
+  powiedz(id === undefined ? 'Wrócił posiłek z planu.' : id ? 'Zmienione na ten dzień.' : 'Dobrze, bez tego posiłku.');
 }
 
 function pokazSzczyt() {
@@ -263,6 +284,35 @@ const akcje = {
   },
   usunSprawdzian: () => { usunSprawdzian(stan, o.id); schowajOkno(); zmien(); powiedz('Usunięte.'); },
 
+  widokJedzenia: (b) => { wJedzeniu.zakladka = b.dataset.v; wJedzeniu.edycja = false; rysuj(); scrollTo(0, 0); },
+  trybMikro: (b) => { wJedzeniu.mikro = b.dataset.v; rysuj(); },
+  listaZakupow: (b) => { wJedzeniu.lista = b.dataset.v; rysuj(); },
+  edycjaZakupow: () => { wJedzeniu.edycja = !wJedzeniu.edycja; rysuj(); },
+  zjedzone: (b) => {
+    const wszystko = b.dataset.id === 'wszystko', byly = stan.dni[klucz]?.zrobione?.jedzenie;
+    const komplet = ustawZjedzone(dane, stan, klucz, b.dataset.id, wszystko ? true : undefined);
+    zmien();
+    if (komplet && !byly) powiedz('Wszystko zjedzone. Na Dziś jest już odhaczone.');
+  },
+  zamien: (b) => {
+    const pora = b.dataset.id, teraz = posilkiDnia(dane, klucz, stan.dni[klucz]).find((p) => p.pora === pora), zPlanu = dane.jadlospis[dzienTygodnia(klucz)][pora] || null;
+    const lista = Object.entries(dane.posilki).map(([id, p]) => ({ id, nazwa: p.nazwa, suma: sumaPosilku(dane, id) })).map((p) => ({ ...p, roznica: teraz ? Math.round(p.suma.kcal - teraz.suma.kcal) : null }));
+    // Na górze to, co w jadłospisie bywa o tej porze.
+    const oTejPorze = new Set(Object.values(dane.jadlospis).map((d) => d[pora]));
+    lista.sort((x, y) => oTejPorze.has(y.id) - oTejPorze.has(x.id));
+    otworz({ rodzaj: 'zamiana', pora, nazwaPory: PORY.find(([id]) => id === pora)[1], posilki: lista, wybrany: teraz?.id || null, zPlanu, nazwaZPlanu: dane.posilki[zPlanu]?.nazwa, zmieniony: !!stan.dni[klucz]?.zamiany && pora in stan.dni[klucz].zamiany });
+  },
+  wybierzPosilek: (b) => zamienNa(b.dataset.id),
+  bezPosilku: () => zamienNa(null),
+  wrocDoPlanu: () => zamienNa(undefined),
+  mikro: (b) => {
+    const swieto = !kluczeMikro(dane, klucz, 'tydzien').includes(klucz), tryb = swieto ? 'tydzien' : wJedzeniu.mikro, dni = kluczeMikro(dane, klucz, tryb), { id } = b.dataset;
+    const s = mikroskladniki(dane, wartosciMikro(dane, stan, klucz, tryb)).find((x) => x.id === id);
+    otworz({ rodzaj: 'skladnik', s, okres: tryb === 'dzien' ? 'Ten jeden dzień' : `Średnio na dzień, z ${dni.length} dni`, zrodla: zrodlaSkladnika(dane, dni, id, stan.dni), podniesie: s.typ === 'min' && s.stan !== 'dobrze' ? coPodniesie(dane, id) : [], braki: bezWartosci(dane, id), dawka: id === 'witD' ? stan.ustawienia.dawkaD3 : null });
+  },
+  kupione: (b) => { przelaczKupione(stan, b.dataset.id, kluczDnia(zegar())); zmien(); },
+  odznaczListe: (b) => { odznaczListe(dane, stan, b.dataset.id); zmien(); powiedz('Lista odznaczona.'); },
+
   zamykanie: (b) => { const k = b.dataset.k; otworz({ rodzaj: 'zamykanie', klucz: k, dzis: kluczDnia(zegar()), zadania: zgadnij(dane, stan, k), wstep: zadaniaDnia(dane, stan, k).faza.pierwszeDni, tekst: '' }); },
   popraw: (b) => {
     const z = o.zadania.find((x) => x.id === b.dataset.id);
@@ -330,7 +380,17 @@ document.addEventListener('submit', (e) => {
   powiedz('Wrzucone do słoika.');
 });
 document.addEventListener('change', (e) => {
-  const { pole } = e.target.dataset;
+  const { pole, zakup, czego } = e.target.dataset;
+  if (zakup) {
+    if (!poprawZakup(dane, stan, zakup, czego, e.target.value)) powiedz('Wpisz samą liczbę, np. 7,99');
+    zapisz();
+    // Przerysowanie zabrałoby fokus z następnego pola, więc zmieniamy tylko to pole i sumy.
+    const z = zakupy(dane, stan, kluczDnia(zegar()));
+    for (const l of z.listy) korzen.querySelector(`[data-suma="${l.id}"]`).innerHTML = sumaListy(l);
+    e.target.value = pokazLiczbe(z.listy.flatMap((l) => l.lista).find((x) => x.id === zakup)[czego], 3).replace('–', '');
+    return;
+  }
+  if ('dawka' in e.target.dataset) { stan.ustawienia.dawkaD3 = e.target.value.trim(); zapisz(); return; }
   if (pole) {
     const v = zapiszWpis(stan, klucz, pole, e.target.value);
     if (pole !== 'dziennik') {

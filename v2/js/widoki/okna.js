@@ -6,6 +6,7 @@ import { odmiana } from '../silnik/liczby.js';
 import { opoznij } from '../silnik/opoznienia.js';
 import { roznice } from '../silnik/trening.js';
 import { RODZAJE } from '../silnik/nauka.js';
+import { ile, nazwaStanu } from './jedzenie.js';
 
 const zamknijKrzyzyk = `<button class="okragly" type="button" data-akcja="schowaj" aria-label="Zamknij okno">${ikona('zamknij')}</button>`;
 const naglowek = (tytul, podpis = '') => `<header><div><h2>${tytul}</h2>${podpis ? `<p class="podpis">${podpis}</p>` : ''}</div>${zamknijKrzyzyk}</header>`;
@@ -39,6 +40,21 @@ export const oknoSprawdzianu = (o) => {
   <label class="pole"><span>Z czego (nieobowiązkowe)</span><span class="wejscie"><input id="w-sp-temat" type="text" maxlength="80" autocomplete="off" data-wpis="temat" value="${esc(o.temat)}"></span></label>
   <p class="podpis">Sprawdzian dostaje do 3 ostatnich bloków nauki przed terminem, kartkówka jeden.</p>
   <div class="stopka">${o.id ? '<button class="przycisk cichy" type="button" data-akcja="usunSprawdzian">Usuń</button>' : ''}<button class="przycisk glowny" type="button" data-akcja="zapiszSprawdzian" ${gotowySprawdzian(o) ? '' : 'disabled'}>Zapisz</button></div>`;
+};
+
+export const oknoZamiany = ({ nazwaPory, posilki, wybrany, zPlanu, nazwaZPlanu, zmieniony }) => `${naglowek(nazwaPory, wybrany ? 'Zamiana dotyczy tylko tego dnia.' : 'Dodajesz tylko na ten dzień.')}
+  <ul class="zamiany">${posilki.map((p) => `<li><button type="button" data-akcja="wybierzPosilek" data-id="${esc(p.id)}" aria-pressed="${p.id === wybrany}"><span><b>${esc(p.nazwa)}</b><small>${Math.round(p.suma.kcal)} kcal, ${Math.round(p.suma.bialko)} g białka${p.id === zPlanu ? ', z planu' : ''}</small></span>${p.roznica == null || p.id === wybrany ? '' : `<i>${p.roznica > 0 ? '+' : p.roznica < 0 ? '−' : ''}${Math.abs(p.roznica)} kcal</i>`}</button></li>`).join('')}</ul>
+  <div class="stopka">${zmieniony ? `<button class="przycisk" type="button" data-akcja="wrocDoPlanu">Wróć do planu${nazwaZPlanu ? `: ${esc(nazwaZPlanu)}` : ''}</button>` : ''}${wybrany ? '<button class="przycisk cichy" type="button" data-akcja="bezPosilku">Nic nie jem</button>' : ''}</div>`;
+
+export const oknoMikro = ({ s, okres, zrodla, podniesie, braki, dawka }) => {
+  const najwiecej = zrodla[0]?.wartosc || 1;
+  return `${naglowek(s.nazwa, okres)}
+  <p class="duza-liczba">${ile(s.ile)} <small>${s.jednostka}, ${s.typ === 'max' ? 'limit' : 'norma'} ${String(s.norma).replace('.', ',')} ${s.jednostka}: ${nazwaStanu(s)}</small></p>
+  ${s.komentarz ? `<p>${esc(s.komentarz)}</p>` : ''}
+  <section><h3>Skąd masz najwięcej</h3><ul class="zrodla">${zrodla.slice(0, 6).map((z) => `<li><span>${esc(z.produkt)}</span><b>${ile(z.wartosc)} ${s.jednostka}</b><span class="pasek"><i style="width:${Math.round(100 * z.wartosc / najwiecej)}%"></i></span></li>`).join('')}</ul></section>
+  ${podniesie.length ? `<section><h3>Co to podniesie</h3><ul class="zrodla">${podniesie.map((z) => `<li><span>${esc(z.produkt)} <small>${esc(z.porcja)}</small></span><b>+${ile(z.wartosc)} ${s.jednostka}</b></li>`).join('')}</ul></section>` : ''}
+  ${dawka == null ? '' : `<section><label class="pole"><span>Dawka D3 ustalona z lekarzem</span><span class="wejscie"><input id="w-dawka" type="text" maxlength="60" autocomplete="off" data-dawka value="${esc(dawka)}" placeholder="Puste, dopóki jej nie znasz"></span></label><p class="podpis">Tylko do zapamiętania. Nie dolicza się do sumy.</p></section>`}
+  ${braki.length ? `<details class="pomoc"><summary>Do uzupełnienia: ${braki.length} ${odmiana(braki.length, 'produkt', 'produkty', 'produktów')} bez danych</summary><p class="podpis">W danych nie ma dla nich tej wartości, więc liczą się jako zero: ${esc(braki.join(', '))}.</p></details>` : ''}`;
 };
 
 export function oknoOpoznienia({ os, minuta, ile }) {

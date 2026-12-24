@@ -65,6 +65,21 @@ export const przyklad = () => ({
     stale: { pon: 'klub 11:00', wt: 'klub 11:00', sr: 'klub 11:00', czw: 'dom: A', pt: 'klub 11:00', sob: 'dom: B', ndz: 'przegląd tygodnia 12:00' },
   },
   dniSpecjalne: { '2030-02-05': 'Wyjazd: tylko minimum.', '2030-02-06': 'Rano trening w klubie.', '2030-05/06': 'Godziny jeszcze nieznane.' },
+  kuchnia: {
+    gotowanie: [{ dzien: 'ndz', od: '17:00', do: '18:00', co: 'Zupa na trzy dni.' }],
+    rozmrazanie: { pon: 'zupa na wtorek', wt: 'chleb na środę' },
+    zasady: ['Zupa w lodówce najwyżej 3 dni.'],
+    bezLiczenia: { od: '2030-02-06', do: '2030-02-07', opis: 'Bez liczenia.' },
+  },
+  zakupy: {
+    budzetTygodniowy: 30,
+    lista: [
+      { id: 'chleb', kiedy: 'sobota', produkt: 'Chleb', opis: '1 bochenek', ilosc: 1, cena: 5 },
+      { id: 'ser', kiedy: 'sobota', produkt: 'Ser', opis: '2 opakowania', ilosc: 2, cena: 7.5 },
+      { id: 'chleb2', kiedy: 'sroda', produkt: 'Chleb', opis: '1 bochenek', ilosc: 1, cena: 5 },
+      { id: 'sol', kiedy: 'zapasy', produkt: 'Sól', opis: '', ilosc: 0.25, cena: 4 },
+    ],
+  },
   bloki: [
     { id: 'b-trad', nazwa: 'A', min: 60 }, { id: 'b-robot', nazwa: 'B', min: 60 }, { id: 'b-matma', nazwa: 'C', min: 30 },
     { id: 'b-czyt', nazwa: 'D', min: 30 }, { id: 'b-mowa', nazwa: 'E', min: 15 },

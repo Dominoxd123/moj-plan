@@ -3,7 +3,7 @@ import { parsujLiczbe } from './liczby.js';
 export const pustyStan = (start) => ({
   wersja: 2,
   start,
-  ustawienia: { pominPierwszeDni: false, motyw: 'systemowy' },
+  ustawienia: { pominPierwszeDni: false, motyw: 'systemowy', dawkaD3: '' },
   dni: {},
   szczyty: {},
   sloik: [],

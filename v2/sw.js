@@ -1,10 +1,11 @@
 // Najpierw sieć, potem pamięć. WERSJA to skrót z treści plików, a test pilnuje, żeby się zgadzał.
-const WERSJA = '38e95c6864';
+const WERSJA = 'a54ce00c3d';
 const PAMIEC = `mojplan2-${WERSJA}`;
 const PLIKI = [
   './',
   './css/baza.css',
   './css/dzis.css',
+  './css/jedzenie.css',
   './czcionki/czcionki.css',
   './czcionki/instrument-latin-ext.woff2',
   './czcionki/instrument-latin.woff2',
@@ -30,10 +31,13 @@ const PLIKI = [
   './js/silnik/stan.js',
   './js/silnik/trening.js',
   './js/silnik/zadania.js',
+  './js/silnik/zakupy.js',
   './js/silnik/zamykanie.js',
   './js/widoki/dzis-model.js',
   './js/widoki/dzis.js',
   './js/widoki/gora.js',
+  './js/widoki/jedzenie-model.js',
+  './js/widoki/jedzenie.js',
   './js/widoki/okna.js',
   './js/widoki/wspolne.js',
   './manifest.json',
