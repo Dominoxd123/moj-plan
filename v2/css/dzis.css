@@ -105,6 +105,14 @@
 .wkrotce h1 { font-size: 42px; }
 .przelaczniki .minimum + .minimum { border-top: 1px solid var(--linia); margin-top: 12px; padding-top: 14px; }
 
+/* Sprawdziany */
+.sprawdziany .tytul { margin-bottom: 6px; }
+.termin { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; min-height: 56px; padding: 10px 0; text-align: left; border-top: 1px solid var(--linia); }
+.termin span { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.termin b { font-weight: 600; }
+.termin small { color: var(--cichy); font-size: 14px; }
+.termin i { flex: none; font: 500 17px/1.2 var(--tytul); }
+
 /* Słoik */
 .sloik { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .dorzuc { display: flex; gap: 8px; }

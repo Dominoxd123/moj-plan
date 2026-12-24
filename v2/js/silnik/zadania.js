@@ -2,6 +2,7 @@ import { dodajDni, ileDni } from './daty.js';
 import { planDnia } from './plan.js';
 import { zOpoznieniami } from './opoznienia.js';
 import { zTreningiem } from './trening.js';
+import { zNauka } from './nauka.js';
 import { dzienZeStanu } from './stan.js';
 
 export const OBSZARY = [
@@ -58,6 +59,7 @@ const OBSZAR_ZADANIA = {
 };
 const NAZWY = { mobilnosc: 'Mobilność', czytanie: 'Czytanie przed snem' };
 const bezNawiasu = (t) => t.replace(/\s*\(.*?\)/g, '');
+const bezDopisku = (t) => t.split('. ')[0];
 
 function zadaniaMinimum(dane) {
   const zrobId = (t) => (/^sen/i.test(t) ? 'sen' : /^jedzenie/i.test(t) ? 'jedzenie' : /^oczy/i.test(t) ? 'oczy' : /^zęby/i.test(t) ? 'zeby' : `min-${t}`);
@@ -71,7 +73,7 @@ function zadaniaMinimum(dane) {
 export function zadaniaDnia(dane, stan, k) {
   const dzien = dzienZeStanu(stan, k);
   const plan = zTreningiem(dane, planDnia(dane, k), dzien);
-  plan.os = zOpoznieniami(plan.os, dzien.opoznienia);
+  plan.os = zOpoznieniami(zNauka(dane, stan, plan.os, k), dzien.opoznienia);
   const f = faza(stan, k);
   const zrob = (z) => ({ minimum: false, blok: false, od: null, ...z, zrobione: !!dzien.zrobione?.[z.id] });
   const wynik = (lista) => ({ zadania: lista.map(zrob), plan, faza: f, tylkoMinimum: !!dzien.tylkoMinimum || plan.tylkoMinimum });
@@ -87,7 +89,7 @@ export function zadaniaDnia(dane, stan, k) {
   dodaj({ id: 'rano', nazwa: 'Rutyna poranna', obszar: 'wyglad' });
   for (const b of plan.os) {
     const id = idZBloku(b);
-    if (id) dodaj({ id, nazwa: NAZWY[id] || bezNawiasu(b.co), obszar: OBSZAR_ZADANIA[id], od: b.od });
+    if (id) dodaj({ id, nazwa: NAZWY[id] || bezNawiasu(id === 'nauka' ? bezDopisku(b.co) : b.co), obszar: OBSZAR_ZADANIA[id], od: b.od });
   }
   for (const s of plan.stale) {
     const id = s.obszar === 'glowa' ? 'przeglad' : /w domu/i.test(s.co) ? 'treningDom' : 'trening';

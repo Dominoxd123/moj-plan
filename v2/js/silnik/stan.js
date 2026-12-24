@@ -8,6 +8,7 @@ export const pustyStan = (start) => ({
   szczyty: {},
   sloik: [],
   sloikPominiete: [],
+  sprawdziany: [],
   potkniecia: [],
   zakupy: { kupione: {}, ilosci: {}, ceny: {} },
   pieniadze: { start: null, budzety: null, wpisy: [] },

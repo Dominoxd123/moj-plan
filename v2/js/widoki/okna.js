@@ -5,6 +5,7 @@ import { naGodzine, opisDaty, zKlucza, MIESIACE } from '../silnik/daty.js';
 import { odmiana } from '../silnik/liczby.js';
 import { opoznij } from '../silnik/opoznienia.js';
 import { roznice } from '../silnik/trening.js';
+import { RODZAJE } from '../silnik/nauka.js';
 
 const zamknijKrzyzyk = `<button class="okragly" type="button" data-akcja="schowaj" aria-label="Zamknij okno">${ikona('zamknij')}</button>`;
 const naglowek = (tytul, podpis = '') => `<header><div><h2>${tytul}</h2>${podpis ? `<p class="podpis">${podpis}</p>` : ''}</div>${zamknijKrzyzyk}</header>`;
@@ -25,6 +26,20 @@ export const oknoTreningu = (o) => `${naglowek('Dodatkowy trening', 'Trening w d
   <div class="pola">${[['od', 'Od'], ['do', 'Do']].map(([id, n]) => `<label class="pole"><span>${n}</span><span class="wejscie"><input id="w-tr-${id}" type="time" step="300" data-czas="${id}" value="${o[id]}"></span></label>`).join('')}</div>
   <div class="podglad" aria-live="polite">${podgladTreningu(o)}</div>
   <div class="stopka"><button class="przycisk cichy" type="button" data-akcja="treningBezGodziny">Bez godziny</button><button class="przycisk glowny" type="button" data-akcja="dodajTrening" ${o.proba?.problem || !o.proba ? 'disabled' : ''}>Dodaj trening</button></div>`;
+
+export const INNY = 'Inny';
+export const gotowySprawdzian = (o) => !!(o.przedmiot && (o.przedmiot !== INNY || o.inny.trim()) && o.data);
+export const oknoSprawdzianu = (o) => {
+  const wybor = (akcja, lista, wybrany) => lista.map(([v, n]) => `<button type="button" data-akcja="${akcja}" data-v="${esc(v)}" aria-pressed="${v === wybrany}">${esc(n)}</button>`).join('');
+  return `${naglowek(o.id ? 'Popraw termin' : 'Nowy termin')}
+  <div class="wybor maly dwa" role="group" aria-label="Rodzaj">${wybor('rodzajSprawdzianu', Object.entries(RODZAJE).map(([id, r]) => [id, r.nazwa]), o.typ)}</div>
+  <div class="wybor maly przedmioty" role="group" aria-label="Przedmiot">${wybor('przedmiot', [...o.przedmioty, INNY].map((p) => [p, p]), o.przedmiot)}</div>
+  ${o.przedmiot === INNY ? `<label class="pole"><span>Jaki przedmiot</span><span class="wejscie"><input id="w-sp-inny" type="text" maxlength="40" autocomplete="off" data-wpis="inny" value="${esc(o.inny)}"></span></label>` : ''}
+  <label class="pole"><span>Kiedy</span><span class="wejscie"><input id="w-sp-data" type="date" min="${o.dzis}" data-wpis="data" value="${o.data}"></span></label>
+  <label class="pole"><span>Z czego (nieobowiązkowe)</span><span class="wejscie"><input id="w-sp-temat" type="text" maxlength="80" autocomplete="off" data-wpis="temat" value="${esc(o.temat)}"></span></label>
+  <p class="podpis">Sprawdzian dostaje do 3 ostatnich bloków nauki przed terminem, kartkówka jeden.</p>
+  <div class="stopka">${o.id ? '<button class="przycisk cichy" type="button" data-akcja="usunSprawdzian">Usuń</button>' : ''}<button class="przycisk glowny" type="button" data-akcja="zapiszSprawdzian" ${gotowySprawdzian(o) ? '' : 'disabled'}>Zapisz</button></div>`;
+};
 
 export function oknoOpoznienia({ os, minuta, ile }) {
   const po = ile && opoznij(os, { teraz: minuta, ile }), przed = po?.przed;

@@ -1,11 +1,12 @@
 // Wszystko, co ekran Dziś ma do pokazania, bez HTML.
-import { DNI_KROTKIE, ileCzasu, kluczDnia, minutaDnia, naGodzine, opisDaty, tydzien, zKlucza } from '../silnik/daty.js';
+import { DNI_KROTKIE, ileCzasu, ileDni, kluczDnia, minutaDnia, naGodzine, opisDaty, tydzien, zKlucza } from '../silnik/daty.js';
 import { odmiana } from '../silnik/liczby.js';
 import { czyTreningKlub, terazINastepne } from '../silnik/plan.js';
 import { OBSZARY, idZBloku, wynikDnia } from '../silnik/zadania.js';
 import { droga, licznikDni, licznikZDanych, metry, nazwaLicznika, seria, wczorajDoUzupelnienia } from '../silnik/postep.js';
 import { propozycje } from '../silnik/sloik.js';
 import { poraZamkniecia } from '../silnik/zamykanie.js';
+import { RODZAJE, nadchodzace, przydzial } from '../silnik/nauka.js';
 import { rutynaRano, rutynaWieczor } from '../silnik/rutyny.js';
 import { dzienZeStanu } from '../silnik/stan.js';
 
@@ -26,6 +27,20 @@ const zadanieBloku = (b, zadania) => {
   const id = b.obszar === 'wyglad' ? (b.od < 14 * 60 ? 'rano' : 'wieczor') : idZBloku(b);
   return zadania.find((z) => z.id === id) || null;
 };
+
+// Lista sprawdzianów z tym, kiedy jest na nie nauka. Zawsze liczona od dziś, nie od oglądanego dnia.
+function sprawdziany(dane, stan, dzis) {
+  const lista = nadchodzace(stan, dzis), dni = lista.length ? [...przydzial(dane, stan, dzis)] : [];
+  return lista.map((s) => {
+    const za = ileDni(dzis, s.data);
+    return {
+      ...s, nazwaRodzaju: RODZAJE[s.rodzaj].nazwa, dzien: opisDaty(s.data),
+      za: za === 0 ? 'dziś' : za === 1 ? 'jutro' : `za ${tekstDni(za)}`,
+      // Dalej niż miesiąc naprzód plan nauki jeszcze się nie układa.
+      nauka: za === 0 || za > 30 ? null : dni.filter(([, x]) => x.id === s.id).map(([k]) => k).sort(),
+    };
+  });
+}
 
 export function modelDzis({ dane, stan, teraz, klucz }) {
   const dzis = kluczDnia(teraz);
@@ -76,6 +91,7 @@ export function modelDzis({ dane, stan, teraz, klucz }) {
     seria: seria(dane, stan, teraz),
     droga: droga(metry(dane, stan)),
     sloik: stan.sloik, propozycje: propozycje(dane, stan, teraz),
+    sprawdziany: klucz >= dzis ? sprawdziany(dane, stan, dzis) : null,
     licznik: licznik && { nazwa: nazwaLicznika(dane), ...licznikDni(licznik.koniec, stan.potkniecia || [], teraz) },
     tydzien: tydzien(klucz).map((k) => {
       const d = stan.dni[k] ? wynikDnia(dane, stan, k) : null;

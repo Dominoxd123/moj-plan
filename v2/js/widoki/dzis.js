@@ -1,7 +1,7 @@
 // Ekran Dziś: góra na całą szerokość, dzień jako pozioma wstęga, zaznaczanie w czterech obszarach.
 import { ZAKLADKI, esc, ikona, nawigacja, pasekTygodnia, przelacznikMinimum, przelacznikTreningu, przyciskOpoznienia, rutyna, wiersz, wpisy } from './wspolne.js';
 import { NAZWY_TYPOW, ileCzasu, tekstDni } from './dzis-model.js';
-import { naGodzine } from '../silnik/daty.js';
+import { DNI_KROTKIE, naGodzine, zKlucza } from '../silnik/daty.js';
 
 const zamknijPrzycisk = (m) => (m.poraZamykac ? `<button class="zrobione wieczorem" data-akcja="zamykanie" data-k="${m.klucz}">Zamknij dzień</button>` : '');
 const teraz = (m) => {
@@ -92,6 +92,15 @@ const sloik = (m) => {
     <form class="dorzuc" data-formularz="sloik"><input id="w-sloik" name="tekst" type="text" maxlength="160" autocomplete="off" aria-label="Co było trudne" placeholder="Co było trudne?"><button class="przycisk">Wrzuć</button></form></section>`;
 };
 
+const krotkiDzien = (k) => { const d = zKlucza(k); return `${DNI_KROTKIE[d.getDay()].toLowerCase()} ${d.getDate()}`; };
+const sprawdziany = (m) => {
+  if (!m.sprawdziany) return '';
+  const nauka = (s) => (!s.nauka ? '' : s.nauka.length ? `Nauka: ${s.nauka.map(krotkiDzien).join(', ')}` : 'Przed tym dniem nie ma już bloku nauki w planie.');
+  return `<section class="karta sprawdziany"><div class="tytul"><h2>Sprawdziany</h2><button class="przycisk" data-akcja="sprawdzian">Dodaj</button></div>
+    ${m.sprawdziany.length ? m.sprawdziany.map((s) => `<button class="termin" data-akcja="sprawdzian" data-id="${s.id}"><span><b>${esc(s.przedmiot)}</b><small>${s.nazwaRodzaju}, ${s.dzien}${s.temat ? `: ${esc(s.temat)}` : ''}</small>${nauka(s) ? `<small>${nauka(s)}</small>` : ''}</span><i>${s.za}</i></button>`).join('')
+    : '<p class="podpis">Dodaj kartkówkę albo sprawdzian, a nauka w planie sama się do nich ustawi.</p>'}</section>`;
+};
+
 const przelaczniki = (m) => {
   const p = przelacznikTreningu(m) + przelacznikMinimum(m);
   return p && `<section class="karta przelaczniki">${p}</section>`;
@@ -101,7 +110,7 @@ export const ekranDzis = (m, otwarte) => `${nawigacja()}
 <main class="b">${scena(m)}
   <div class="tresc">${zaproszenie(m)}${m.pierwszeDni ? obszary(m) : ''}<section class="tydzien-pole">${pasekTygodnia(m)}</section>
   ${wstega(m)}
-  <div class="kolumny ${m.pierwszeDni ? 'dwie' : ''}"><div>${dalej(m, otwarte)}${przelaczniki(m)}${stopkaDnia(m)}</div>${m.pierwszeDni ? '' : `<div class="najpierw">${obszary(m)}</div>`}
+  <div class="kolumny ${m.pierwszeDni ? 'dwie' : ''}"><div>${dalej(m, otwarte)}${sprawdziany(m)}${przelaczniki(m)}${stopkaDnia(m)}</div>${m.pierwszeDni ? '' : `<div class="najpierw">${obszary(m)}</div>`}
     <div><section class="karta"><h2>Rutyny na ${m.czyDzis ? 'dziś' : 'ten dzień'}</h2>${rutyna(m.rano, otwarte.has('rano'))}${rutyna(m.wieczor, otwarte.has('wieczor'))}</section>
     ${m.pierwszeDni || m.przyszly ? '' : `<section class="karta"><h2>Szybkie wpisy</h2>${wpisy(m)}</section>`}${sloik(m)}</div></div></div>
 </main>`;

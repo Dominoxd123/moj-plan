@@ -4,6 +4,7 @@ import { dzienDoZmiany, przelacz, zapiszWpis } from './silnik/stan.js';
 import { zadaniaDnia } from './silnik/zadania.js';
 import { czyTreningKlub, planDnia } from './silnik/plan.js';
 import { godzinyTreningu, wstawTrening } from './silnik/trening.js';
+import { przedmioty, usunSprawdzian, zapiszSprawdzian } from './silnik/nauka.js';
 import { SZCZYTY, domknijMinione, droga, metry, seria, zamknijDzien } from './silnik/postep.js';
 import { poraZamkniecia, przymierz, zgadnij } from './silnik/zamykanie.js';
 import { pomin, propozycje, ratunek, wrzuc, wyjmij, wylosuj } from './silnik/sloik.js';
@@ -14,7 +15,7 @@ import { KLUCZ_STANU, wczytaj, zapiszDane, zapiszStan } from './magazyn.js';
 import { modelDzis } from './widoki/dzis-model.js';
 import { ekranDzis, ekranStartowy, ekranWkrotce } from './widoki/dzis.js';
 import { nowaGora } from './widoki/gora.js';
-import { krotkaData, oknoCiezko, oknoOpoznienia, oknoPytania, oknoSloika, oknoSzczytu, oknoTreningu, oknoUstawien, oknoWyniku, oknoZamykania, podgladTreningu } from './widoki/okna.js';
+import { INNY, gotowySprawdzian, krotkaData, oknoCiezko, oknoOpoznienia, oknoPytania, oknoSloika, oknoSprawdzianu, oknoSzczytu, oknoTreningu, oknoUstawien, oknoWyniku, oknoZamykania, podgladTreningu } from './widoki/okna.js';
 
 const korzen = document.getElementById('aplikacja'), okno = document.getElementById('okno'), napis = document.getElementById('komunikat');
 const gora = nowaGora();
@@ -83,6 +84,7 @@ function rysujOkno() {
   okno.innerHTML = {
     opoznienie: () => oknoOpoznienia({ os: zadaniaDnia(dane, stan, klucz).plan.os, minuta: minutaDnia(zegar()), ile: o.ile }),
     trening: () => oknoTreningu(o),
+    sprawdzian: () => oknoSprawdzianu(o),
     zamykanie: () => oknoZamykania({ ...o, proba: przymierz(dane, stan, o.klucz, wybrane()) }),
     wynik: () => oknoWyniku({ ...o, droga: droga(metry(dane, stan)), seria: seria(dane, stan, zegar()), propozycje: propozycje(dane, stan, zegar()).filter((p) => !p.fakt.startsWith('szczyt-')) }),
     szczyt: () => oknoSzczytu({ ...stan.szczyty[o.id], szczyt: SZCZYTY.find((s) => s.id === o.id), nastepny: SZCZYTY[SZCZYTY.findIndex((s) => s.id === o.id) + 1], wSloiku: !propozycje(dane, stan, zegar()).some((p) => p.fakt === `szczyt-${o.id}`) }),
@@ -246,6 +248,21 @@ const akcje = {
   dodajTrening: () => dodajTrening({ od: naMinuty(o.od), do: naMinuty(o.do) }),
   treningBezGodziny: () => dodajTrening(null),
 
+  sprawdzian: (b) => {
+    const s = (stan.sprawdziany || []).find((x) => x.id === b.dataset.id), lista = przedmioty(dane), znany = !s || lista.includes(s.przedmiot);
+    otworz({ rodzaj: 'sprawdzian', id: s?.id || '', typ: s?.rodzaj || 'sprawdzian', przedmiot: s ? (znany ? s.przedmiot : INNY) : '', inny: znany ? '' : s.przedmiot, data: s?.data || '', temat: s?.temat || '', przedmioty: lista, dzis: kluczDnia(zegar()) });
+  },
+  rodzajSprawdzianu: (b) => { o.typ = b.dataset.v; rysujOkno(); },
+  przedmiot: (b) => { o.przedmiot = b.dataset.v; rysujOkno(); if (o.przedmiot === INNY) okno.querySelector('#w-sp-inny').focus(); },
+  zapiszSprawdzian: () => {
+    if (o.data < o.dzis) { powiedz('Ta data już minęła.'); return; }
+    if (!zapiszSprawdzian(stan, { id: o.id, data: o.data, rodzaj: o.typ, przedmiot: o.przedmiot === INNY ? o.inny : o.przedmiot, temat: o.temat })) { powiedz('Wpisz przedmiot i datę.'); return; }
+    schowajOkno();
+    zmien();
+    powiedz('Zapisane. Nauka w planie jest ustawiona.');
+  },
+  usunSprawdzian: () => { usunSprawdzian(stan, o.id); schowajOkno(); zmien(); powiedz('Usunięte.'); },
+
   zamykanie: (b) => { const k = b.dataset.k; otworz({ rodzaj: 'zamykanie', klucz: k, dzis: kluczDnia(zegar()), zadania: zgadnij(dane, stan, k), wstep: zadaniaDnia(dane, stan, k).faza.pierwszeDni, tekst: '' }); },
   popraw: (b) => {
     const z = o.zadania.find((x) => x.id === b.dataset.id);
@@ -288,11 +305,15 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-akcja]');
   if (b) akcje[b.dataset.akcja]?.(b);
   // Zamykanie stuknięciem obok zgubiłoby poprawki, więc tam działa tylko krzyżyk.
-  else if (e.target === okno && o?.rodzaj !== 'zamykanie') schowajOkno();
+  else if (e.target === okno && !['zamykanie', 'sprawdzian'].includes(o?.rodzaj)) schowajOkno();
 });
 document.addEventListener('input', (e) => {
   if (e.target.id === 'w-trudne') o.tekst = e.target.value;
-  const { czas } = e.target.dataset;
+  const { czas, wpis } = e.target.dataset;
+  if (wpis) {
+    o[wpis] = e.target.value;
+    okno.querySelector('[data-akcja=zapiszSprawdzian]').disabled = !gotowySprawdzian(o);
+  }
   if (!czas) return;
   o[czas] = e.target.value;
   o.proba = probaTreningu();
