@@ -114,6 +114,34 @@ export function licznikDni(od, potkniecia, teraz) {
   };
 }
 
+const PROGI = [1, 3, 7, 14, 30, 60, 90, 180, 365];
+// Wszystko o liczniku naraz: ile dni, ile zostało do progu i ile pieniędzy nie poszło.
+export function pelnyLicznik(dane, stan, teraz) {
+  const l = licznikZDanych(dane);
+  if (!l) return null;
+  const n = licznikDni(l.koniec, stan.potkniecia, teraz), i = PROGI.findIndex((p) => n.dni < p);
+  const cena = l.cenaOpakowania, ile = l.opakowanTygodniowo;
+  const potkniecia = stan.potkniecia.filter((p) => lokalnie(p) > lokalnie(l.koniec)).sort().reverse();
+  return {
+    nazwa: nazwaLicznika(dane), od: potkniecia[0] || l.koniec, ...n,
+    prog: i < 0 ? null : PROGI[i], poprzedniProg: i > 0 ? PROGI[i - 1] : 0,
+    // Bez ceny i zużycia w danych kwoty nie zgadujemy.
+    oszczednosci: cena > 0 && ile > 0 ? { razem: Math.floor(cena * ile / 7 * n.suma), tygodniowo: cena * ile } : null,
+    potkniecia,
+  };
+}
+
+// Potknięcie to tylko data. Rekord i suma liczą się dalej z całej historii.
+export function zapiszPotkniecie(dane, stan, kiedy, teraz) {
+  const l = licznikZDanych(dane);
+  if (!l || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(kiedy)) return false;
+  const d = lokalnie(kiedy);
+  if (d <= lokalnie(l.koniec) || d > teraz || stan.potkniecia.includes(kiedy)) return false;
+  stan.potkniecia.push(kiedy);
+  return true;
+}
+export const usunPotkniecie = (stan, kiedy) => { stan.potkniecia = stan.potkniecia.filter((p) => p !== kiedy); };
+
 // Licznik w danych poznajemy po budowie: ma koniec i zasady.
 export const licznikZDanych = (dane) => Object.values(dane).find((v) => v && typeof v === 'object' && v.koniec && v.zasady) || null;
 export const nazwaLicznika = (dane) => {

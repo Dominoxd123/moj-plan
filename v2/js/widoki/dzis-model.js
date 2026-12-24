@@ -10,6 +10,8 @@ import { RODZAJE, lekcjeDnia, mowDzien, nadchodzace, nastepnyDzienLekcji, przydz
 import { rutynaRano, rutynaWieczor } from '../silnik/rutyny.js';
 import { dzienZeStanu } from '../silnik/stan.js';
 import { pytanieOSkore } from '../silnik/skora.js';
+import { historia } from '../silnik/historia.js';
+import { raportCzeka } from '../silnik/raport.js';
 
 export const NAZWY_TYPOW = { stale: 'stałe', dojazd: 'dojazd', posilek: 'posiłek', rutyna: 'rutyna', elastyczne: 'elastyczne', zapas: 'zapas', wolne: 'wolne', opoznienie: 'opóźnienie' };
 
@@ -113,6 +115,7 @@ export function modelDzis({ dane, stan, teraz, klucz }) {
     sloik: stan.sloik, propozycje: propozycje(dane, stan, teraz),
     sprawdziany: klucz >= dzis ? sprawdziany(dane, stan, dzis) : null,
     lekcje: klucz >= dzis ? lekcje(dane, klucz, dzis, minuta) : null,
+    raport: klucz === dzis ? raportCzeka(stan, historia(dane, stan, dzis), teraz) : null,
     licznik: licznik && { nazwa: nazwaLicznika(dane), ...licznikDni(licznik.koniec, stan.potkniecia || [], teraz) },
     tydzien: tydzien(klucz).map((k) => {
       const d = stan.dni[k] ? wynikDnia(dane, stan, k) : null;

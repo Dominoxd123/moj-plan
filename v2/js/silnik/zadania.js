@@ -30,15 +30,17 @@ const zaliczonyWstep = (dzien) => PIERWSZE.filter(([id]) => dzien?.zrobione?.[id
 export function faza(stan, k) {
   const wszystkie = { pierwszeDni: false, obszary: OBSZARY.map((o) => o.id), zaliczone: null };
   if (stan.ustawienia?.pominPierwszeDni || !stan.start || k < stan.start) return wszystkie;
-  const zaliczoneDo = (d) => Array.from({ length: 7 }, (_, i) => dodajDni(d, i - 7))
-    .filter((x) => x >= stan.start && zaliczonyWstep(stan.dni[x])).length;
-  for (let d = dodajDni(stan.start, 7); d <= k; d = dodajDni(d, 1)) {
-    if (zaliczoneDo(d) >= 5) {
-      const ile = 1 + Math.floor(ileDni(d, k) / 7);
-      return { pierwszeDni: false, obszary: KOLEJNOSC_ODBLOKOWANIA.slice(0, ile), zaliczone: null };
-    }
+  const dobre = Object.keys(stan.dni).filter((x) => x >= stan.start && x <= k && zaliczonyWstep(stan.dni[x])).sort();
+  // Najwcześniejszy dzień, przed którym w ostatnich siedmiu było pięć zaliczonych.
+  for (let i = 4; i < dobre.length; i++) {
+    if (dodajDni(dobre[i - 4], 6) < dobre[i]) continue;
+    const d = [dodajDni(dobre[i], 1), dodajDni(stan.start, 7)].sort()[1];
+    if (d > k) break;
+    const ile = 1 + Math.floor(ileDni(d, k) / 7);
+    return { pierwszeDni: false, obszary: KOLEJNOSC_ODBLOKOWANIA.slice(0, ile), zaliczone: null };
   }
-  return { pierwszeDni: true, obszary: [], zaliczone: zaliczoneDo(dodajDni(k, 1)) };
+  const tydzienTemu = dodajDni(k, -6);
+  return { pierwszeDni: true, obszary: [], zaliczone: dobre.filter((x) => x >= tydzienTemu).length };
 }
 
 export function idZBloku(b) {

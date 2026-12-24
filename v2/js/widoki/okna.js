@@ -108,6 +108,14 @@ export const oknoCiezko = ({ wygrana, ile, ratunek }) => `${naglowek('Jest cię�
 export const oknoSloika = ({ sloik }) => `${naglowek('Słoik', `${sloik.length} ${odmiana(sloik.length, 'wygrana', 'wygrane', 'wygranych')}`)}
   <ul class="wygrane">${[...sloik].reverse().map((w) => `<li><span>${esc(w.tekst)}<small>${krotkaData(w.data)}</small></span><button class="okragly" type="button" data-akcja="wyjmij" data-id="${w.id}" aria-label="Wyjmij ze słoika: ${esc(w.tekst)}">${ikona('zamknij')}</button></li>`).join('')}</ul>`;
 
+// Spokojnie i bez oceniania: to tylko data, a reszta historii zostaje.
+export const gotowePotkniecie = (o) => !!(o.data && o.godzina);
+export const oknoPotkniecia = (o) => `${naglowek('Zapisz potknięcie', 'Zdarza się. To jeden moment, a nie koniec drogi.')}
+  <div class="pola"><label class="pole"><span>Kiedy</span><span class="wejscie"><input id="w-pot-data" type="date" min="${o.od}" max="${o.dzis}" data-wpis="data" value="${o.data}"></span></label>
+    <label class="pole"><span>O której</span><span class="wejscie"><input id="w-pot-godzina" type="time" data-wpis="godzina" value="${o.godzina}"></span></label></div>
+  <p>Zostaje Twój rekord (${tekstDni(o.rekord)}) i wszystkie dni razem (${tekstDni(o.suma)}). Metry i seria się nie zmieniają, a licznik po prostu rusza od nowa.</p>
+  <div class="stopka"><button class="przycisk cichy" type="button" data-akcja="ciezko">Jest ciężko</button><button class="przycisk glowny" type="button" data-akcja="zapiszPotkniecie" data-zapis ${gotowePotkniecie(o) ? '' : 'disabled'}>Zapisz</button></div>`;
+
 const MOTYWY = [['systemowy', 'Jak w systemie'], ['jasny', 'Jasny'], ['ciemny', 'Ciemny']];
 export const oknoUstawien = ({ motyw, wstep, pora, komunikat }) => `${naglowek('Ustawienia')}
   <section><h3>Wygląd</h3><div class="wybor maly">${MOTYWY.map(([id, n]) => `<button type="button" data-akcja="motyw" data-v="${id}" aria-pressed="${motyw === id}">${n}</button>`).join('')}</div></section>

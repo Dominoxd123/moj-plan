@@ -1,5 +1,5 @@
 // Najpierw sieć, potem pamięć. WERSJA to skrót z treści plików, a test pilnuje, żeby się zgadzał.
-const WERSJA = '4b45de13c9';
+const WERSJA = '4a8cba118b';
 const PAMIEC = `mojplan2-${WERSJA}`;
 const PLIKI = [
   './',
@@ -7,6 +7,7 @@ const PLIKI = [
   './css/dzis.css',
   './css/jedzenie.css',
   './css/kasa.css',
+  './css/postep.css',
   './css/wyglad.css',
   './czcionki/czcionki.css',
   './czcionki/instrument-latin-ext.woff2',
@@ -22,6 +23,7 @@ const PLIKI = [
   './js/silnik/cele.js',
   './js/silnik/cwiczenia.js',
   './js/silnik/daty.js',
+  './js/silnik/historia.js',
   './js/silnik/import.js',
   './js/silnik/jedzenie.js',
   './js/silnik/kasa.js',
@@ -32,14 +34,17 @@ const PLIKI = [
   './js/silnik/opoznienia.js',
   './js/silnik/plan.js',
   './js/silnik/postep.js',
+  './js/silnik/raport.js',
   './js/silnik/rutyny.js',
   './js/silnik/skora.js',
   './js/silnik/sloik.js',
   './js/silnik/stan.js',
   './js/silnik/trening.js',
+  './js/silnik/wnioski.js',
   './js/silnik/zadania.js',
   './js/silnik/zakupy.js',
   './js/silnik/zamykanie.js',
+  './js/widoki/dymek.js',
   './js/widoki/dzis-model.js',
   './js/widoki/dzis.js',
   './js/widoki/gora.js',
@@ -48,9 +53,13 @@ const PLIKI = [
   './js/widoki/kasa-model.js',
   './js/widoki/kasa.js',
   './js/widoki/okna.js',
+  './js/widoki/postep-model.js',
+  './js/widoki/postep.js',
+  './js/widoki/profil.js',
   './js/widoki/wspolne.js',
   './js/widoki/wyglad-model.js',
   './js/widoki/wyglad.js',
+  './js/widoki/wykresy.js',
   './js/zdjecia.js',
   './manifest.json',
 ];

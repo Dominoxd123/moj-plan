@@ -5,7 +5,7 @@ import { zadaniaDnia } from './silnik/zadania.js';
 import { czyTreningKlub, planDnia } from './silnik/plan.js';
 import { godzinyTreningu, wstawTrening } from './silnik/trening.js';
 import { innePrzedmioty, nastepneLekcje, przedmioty, usunSprawdzian, zapiszSprawdzian } from './silnik/nauka.js';
-import { SZCZYTY, domknijMinione, droga, metry, seria, zamknijDzien } from './silnik/postep.js';
+import { SZCZYTY, domknijMinione, droga, metry, pelnyLicznik, seria, usunPotkniecie, zamknijDzien, zapiszPotkniecie } from './silnik/postep.js';
 import { poraZamkniecia, przymierz, zgadnij } from './silnik/zamykanie.js';
 import { pomin, propozycje, ratunek, wrzuc, wyjmij, wylosuj } from './silnik/sloik.js';
 import { eksportuj, wczytajPlik } from './silnik/import.js';
@@ -17,11 +17,15 @@ import { kluczeMikro, modelJedzenia, wartosciMikro } from './widoki/jedzenie-mod
 import { ekranJedzenie, sumaListy } from './widoki/jedzenie.js';
 import { PORY, bezWartosci, coPodniesie, mikroskladniki, posilkiDnia, sumaPosilku, ustawZjedzone, zamienPosilek, zrodlaSkladnika } from './silnik/jedzenie.js';
 import { odznaczListe, poprawZakup, przelaczKupione, zakupy } from './silnik/zakupy.js';
-import { ekranDzis, ekranStartowy, ekranWkrotce } from './widoki/dzis.js';
+import { ekranDzis, ekranStartowy } from './widoki/dzis.js';
 import { modelWygladu } from './widoki/wyglad-model.js';
 import { ekranWyglad } from './widoki/wyglad.js';
 import { budzetNaUbrania, modelKasy } from './widoki/kasa-model.js';
 import { ekranKasa } from './widoki/kasa.js';
+import { modelPostepu } from './widoki/postep-model.js';
+import { ekranPostep } from './widoki/postep.js';
+import { wlaczDymek } from './widoki/dymek.js';
+import { obejrzyjRaport, zapiszOdpowiedz } from './silnik/raport.js';
 import { zlotych } from './widoki/wspolne.js';
 import { dodajWynik, przelaczSerie, rekordy, stanSesji, ustawCiezar, ustawSerie, usunWynik } from './silnik/cwiczenia.js';
 import { oznaczKosmetyk, polka } from './silnik/kosmetyki.js';
@@ -30,7 +34,7 @@ import { ZAROBKI, kasa, kwota, polowanie, ustawBudzet, usunWpisKasy, zapiszWpisK
 import { dodajSprawe, przelaczEtap, przelaczSprawe, usunSprawe } from './silnik/cele.js';
 import { dodajZdjecie, usunZdjecie, wczytajZdjecia } from './zdjecia.js';
 import { nowaGora } from './widoki/gora.js';
-import { INNY, gotowaKwota, gotowyRekord, gotowySprawdzian, krotkaData, oknoCiezko, oknoKosmetyku, oknoKwoty, oknoMikro, oknoOpoznienia, oknoPytania, oknoRekordu, oknoSloika, oknoSprawdzianu, oknoSzczytu, oknoTreningu, oknoUstawien, oknoWyniku, oknoZamiany, oknoZamykania, podgladTreningu } from './widoki/okna.js';
+import { INNY, gotowaKwota, gotowePotkniecie, gotowyRekord, gotowySprawdzian, krotkaData, oknoCiezko, oknoKosmetyku, oknoKwoty, oknoMikro, oknoOpoznienia, oknoPotkniecia, oknoPytania, oknoRekordu, oknoSloika, oknoSprawdzianu, oknoSzczytu, oknoTreningu, oknoUstawien, oknoWyniku, oknoZamiany, oknoZamykania, podgladTreningu } from './widoki/okna.js';
 
 const korzen = document.getElementById('aplikacja'), okno = document.getElementById('okno'), napis = document.getElementById('komunikat');
 const gora = nowaGora();
@@ -42,6 +46,8 @@ let ekran = 'dzis', klucz = kluczDnia(zegar()), dzisiaj = klucz, odRazu = true, 
 const wJedzeniu = { zakladka: 'posilki', mikro: 'tydzien', lista: null, edycja: false };
 const wWygladzie = { zakladka: 'rutyny', sesja: null, seria: null, lewe: null, prawe: null, strona: 'prawe', suwak: 50 };
 const wKasie = { zakladka: 'pieniadze', typ: 'wydatek', kwota: '', edycja: false, historia: false };
+const wPostepie = { zakladka: 'droga', zakres: 7, rok: 0, tydzien: null };
+const schowajDymek = wlaczDymek();
 // Zdjęcia są w osobnej bazie i wczytują się dopiero, gdy ktoś otworzy ich widok.
 let zdjecia = null;
 // Otwarte okno: rodzaj i to, co w nim już ustawiono.
@@ -62,6 +68,7 @@ function zapisz() {
 }
 const zmien = () => { zapisz(); return rysuj(); };
 
+const postepTeraz = () => modelPostepu({ dane, stan, teraz: zegar(), widok: wPostepie });
 function rysuj() {
   document.documentElement.dataset.motyw = stan.ustawienia.motyw;
   if (!dane) {
@@ -75,21 +82,23 @@ function rysuj() {
     jedzenie: () => ekranJedzenie(modelJedzenia({ dane, stan, teraz: zegar(), klucz, widok: wJedzeniu }), m.tydzien, otwarte),
     wyglad: () => ekranWyglad({ ...modelWygladu({ dane, stan, teraz: zegar(), klucz, widok: wWygladzie, zdjecia }), pasek: m.tydzien }),
     kasa: () => ekranKasa(modelKasy({ dane, stan, teraz: zegar(), widok: wKasie }), otwarte),
+    postep: () => {
+      const p = postepTeraz();
+      if (p.raport?.gotowy && !stan.raporty[p.raport.pon]?.obejrzany) { obejrzyjRaport(stan, p.raport.pon); zapisz(); }
+      return ekranPostep(p, otwarte);
+    },
   }[ekran];
-  if (ekran !== 'dzis' && !zakladka) {
-    korzen.innerHTML = ekranWkrotce(ekran);
-    korzen.querySelector('[data-gora]').append(gora.svg);
-    gora.ustaw(m.procent, true);
-    odRazu = true;
-    return m;
-  }
   const fokus = document.activeElement?.closest?.('[data-akcja],[id]');
   const znacznik = fokus && korzen.contains(fokus) ? (fokus.id ? `#${fokus.id}` : `[data-akcja="${fokus.dataset.akcja}"]${['id', 'k', 'pole', 'v'].filter((a) => fokus.dataset[a]).map((a) => `[data-${a}="${CSS.escape(fokus.dataset[a])}"]`).join('')}`) : null;
   const pisane = korzen.querySelector('#w-sloik')?.value;
   const byly = new Map([...korzen.querySelectorAll('[data-blok]')].map((e) => [e.dataset.blok, e.getBoundingClientRect()]));
   if (zakladka) {
+    const przewiniete = korzen.querySelector('[data-przewin]')?.scrollTop;
+    schowajDymek();
     korzen.innerHTML = zakladka();
     odRazu = true;
+    if (pisane && korzen.querySelector('#w-sloik')) korzen.querySelector('#w-sloik').value = pisane;
+    if (przewiniete && korzen.querySelector('[data-przewin]')) korzen.querySelector('[data-przewin]').scrollTop = przewiniete;
     if (znacznik) korzen.querySelector(znacznik)?.focus({ preventScroll: true });
     return m;
   }
@@ -127,6 +136,7 @@ function rysujOkno() {
     szczyt: () => oknoSzczytu({ ...stan.szczyty[o.id], szczyt: SZCZYTY.find((s) => s.id === o.id), nastepny: SZCZYTY[SZCZYTY.findIndex((s) => s.id === o.id) + 1], wSloiku: !propozycje(dane, stan, zegar()).some((p) => p.fakt === `szczyt-${o.id}`) }),
     ciezko: () => oknoCiezko({ wygrana: o.wygrana, ile: stan.sloik.length, ratunek: ratunek(dane) }),
     sloik: () => oknoSloika(stan),
+    potkniecie: () => oknoPotkniecia(o),
     ustawienia: () => oknoUstawien({ motyw: stan.ustawienia.motyw, wstep: !stan.ustawienia.pominPierwszeDni, pora: naGodzine(poraZamkniecia(dane)), komunikat: o.komunikat || '' }),
     pytanie: () => oknoPytania(o),
   }[o.rodzaj]();
@@ -295,6 +305,17 @@ async function zapiszKopie() {
   powiedz('Kopia zapisana w pobranych plikach.');
 }
 
+async function skopiuj(tekst) {
+  try { await navigator.clipboard.writeText(tekst); return true; } catch { /* Starsza przeglądarka albo brak zgody: próbujemy zaznaczeniem. */ }
+  const t = document.createElement('textarea');
+  t.value = tekst;
+  t.className = 'plik';
+  document.body.append(t);
+  t.select();
+  try { return document.execCommand('copy'); } catch { return false; } finally { t.remove(); }
+}
+
+const zapiszOdpowiedzTygodnia = (tekst) => { const { pon, pytanie } = postepTeraz().raport; zapiszOdpowiedz(stan, pon, pytanie, tekst); };
 const wrzucFakt = (id) => {
   const p = propozycje(dane, stan, zegar()).find((x) => x.fakt === id);
   if (p) wrzuc(stan, p.tekst, p.data, p.fakt);
@@ -310,6 +331,28 @@ const akcje = {
   dzien: (b) => { klucz = b.dataset.k; odRazu = true; Object.assign(wWygladzie, { sesja: null, seria: null }); rysuj(); },
   minimum: () => { const d = dzienDoZmiany(stan, klucz); d.tylkoMinimum = !d.tylkoMinimum; delete d.wynik; zmien(); },
   skala: (b) => { const { pole, v } = b.dataset; zapiszWpis(stan, klucz, pole, stan.dni[klucz]?.wpisy?.[pole] === +v ? '' : v); zmien(); },
+  widokPostepu: (b) => { wPostepie.zakladka = b.dataset.v; rysuj(); scrollTo(0, 0); },
+  zakres: (b) => { wPostepie.zakres = +b.dataset.v; rysuj(); },
+  rok: (b) => { wPostepie.rok = Math.max(0, wPostepie.rok + +b.dataset.v); rysuj(); },
+  tydzienRaportu: (b) => { wPostepie.tydzien = b.dataset.v; rysuj(); },
+  raport: (b) => { Object.assign(wPostepie, { zakladka: 'raport', tydzien: b.dataset.v }); akcje.ekran({ dataset: { id: 'postep' } }); },
+  dlaClaude: (b) => { const w = stan.ustawienia.dlaClaude; w[b.dataset.v] = !w[b.dataset.v]; zmien(); },
+  kopiujDlaClaude: async () => powiedz((await skopiuj(postepTeraz().tekst)) ? 'Skopiowane. Wklej to w rozmowie z Claude.' : 'Nie udało się skopiować. Zaznacz tekst palcem i skopiuj.'),
+  potkniecie: () => {
+    const l = pelnyLicznik(dane, stan, zegar()), t = zegar(), dzis = kluczDnia(t);
+    otworz({ rodzaj: 'potkniecie', data: dzis, godzina: naGodzine(minutaDnia(t)).padStart(5, '0'), dzis, od: l.od.slice(0, 10), rekord: l.rekord, suma: l.suma });
+  },
+  zapiszPotkniecie: () => {
+    if (!zapiszPotkniecie(dane, stan, `${o.data}T${o.godzina}`, zegar())) { powiedz('Ta chwila jest w przyszłości albo sprzed początku licznika.'); return; }
+    schowajOkno();
+    zmien();
+    powiedz('Zapisane. Liczysz dalej od teraz.');
+  },
+  usunPotkniecie: (b) => {
+    const { id } = b.dataset;
+    naTak = () => { usunPotkniecie(stan, id); schowajOkno(); zmien(); powiedz('Usunięte. Licznik przeliczony.'); };
+    otworz({ rodzaj: 'pytanie', tytul: 'Usunąć ten wpis?', tekst: `Potknięcie z ${krotkaData(id.slice(0, 10))} zniknie, a licznik policzy się od nowa.`, tak: 'Usuń' });
+  },
   ekran: (b) => {
     if (b.dataset.id === ekran) { scrollTo({ top: 0, behavior: spokojnie() ? 'auto' : 'smooth' }); return; }
     ekran = b.dataset.id;
@@ -536,14 +579,14 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-akcja]');
   if (b) akcje[b.dataset.akcja]?.(b);
   // Zamykanie stuknięciem obok zgubiłoby poprawki, więc tam działa tylko krzyżyk.
-  else if (e.target === okno && !['zamykanie', 'sprawdzian', 'rekord', 'kwota'].includes(o?.rodzaj)) schowajOkno();
+  else if (e.target === okno && !['zamykanie', 'sprawdzian', 'rekord', 'kwota', 'potkniecie'].includes(o?.rodzaj)) schowajOkno();
 });
 document.addEventListener('input', (e) => {
   if (e.target.id === 'w-trudne') o.tekst = e.target.value;
   const { czas, wpis } = e.target.dataset;
   if (wpis) {
     o[wpis] = e.target.value;
-    okno.querySelector('[data-zapis]').disabled = !{ sprawdzian: gotowySprawdzian, rekord: gotowyRekord, kwota: gotowaKwota }[o.rodzaj](o);
+    okno.querySelector('[data-zapis]').disabled = !{ sprawdzian: gotowySprawdzian, rekord: gotowyRekord, kwota: gotowaKwota, potkniecie: gotowePotkniecie }[o.rodzaj](o);
   }
   if ('kwota' in e.target.dataset) wKasie.kwota = e.target.value;
   if ('suwakPole' in e.target.dataset) przesunSuwak(e.target.closest('[data-suwak]'), +e.target.value);
@@ -561,14 +604,29 @@ document.addEventListener('submit', (e) => {
     zmien();
     return;
   }
+  if (e.target.dataset.formularz === 'raport') {
+    zapiszOdpowiedzTygodnia(pole.value);
+    zmien();
+    powiedz('Zapisane w raporcie.');
+    return;
+  }
   if (e.target.dataset.formularz !== 'sloik') return;
-  if (!wrzuc(stan, pole.value, klucz > kluczDnia(zegar()) ? kluczDnia(zegar()) : klucz)) return;
+  // W Postępie nie widać wybranego dnia, więc wpis dostaje dzisiejszą datę.
+  const dzis = kluczDnia(zegar());
+  if (!wrzuc(stan, pole.value, ekran === 'postep' || klucz > dzis ? dzis : klucz)) return;
   pole.value = '';
   zmien();
   powiedz('Wrzucone do słoika.');
 });
 document.addEventListener('change', (e) => {
   const { pole, zakup, czego } = e.target.dataset;
+  if ('odpowiedz' in e.target.dataset) {
+    // Podmieniamy sam podgląd, żeby nie zabrać przycisku spod palca.
+    zapiszOdpowiedzTygodnia(e.target.value);
+    zapisz();
+    korzen.querySelector('#tekst-claude').textContent = postepTeraz().tekst;
+    return;
+  }
   if (zakup) {
     if (!poprawZakup(dane, stan, zakup, czego, e.target.value)) powiedz('Wpisz samą liczbę, np. 7,99');
     zapisz();
@@ -624,7 +682,7 @@ document.addEventListener('toggle', (e) => {
 // Zegar i północ. W trakcie pisania ekranu nie ruszamy.
 function odswiez() {
   if (!dane || document.hidden) return;
-  const dzis = kluczDnia(zegar()), pisze = document.activeElement?.matches?.('input:not([type=file])');
+  const dzis = kluczDnia(zegar()), pisze = document.activeElement?.matches?.('input:not([type=file]), textarea, [data-wykres]');
   if (dzis !== dzisiaj) {
     if (klucz === dzisiaj) { klucz = dzis; odRazu = true; }
     dzisiaj = dzis;

@@ -28,7 +28,7 @@ const luzny = () => [
 const kalendarz = (wieczor) => ({ wlosyRano: 'grzebień', wlosyWieczor: wieczor, dodatkowo: [] });
 
 export const przyklad = () => ({
-  cele: [{ id: 'cukierki', nazwa: 'Dni bez cukierków' }, { id: 'malowanie', nazwa: 'Malowanie', tygodniowoH: 2 }, { id: 'prawo', nazwa: 'Prawo jazdy', termin: 'wiosna 2030' }, { id: 'sport', nazwa: 'Sport', mierz: ['200 m', 'przysiady max'] }],
+  cele: [{ id: 'cukierki', nazwa: 'Dni bez cukierków' }, { id: 'malowanie', nazwa: 'Malowanie', tygodniowoH: 2 }, { id: 'prawo', nazwa: 'Prawo jazdy', termin: 'wiosna 2030' }, { id: 'sen', nazwa: 'Sen', godziny: 9 }, { id: 'trading', nazwa: 'Trading', tygodniowoH: 2 }, { id: 'sport', nazwa: 'Sport', mierz: ['200 m', 'przysiady max'] }],
   profil: { rekordy: { '200 m': 40.5 } },
   kosmetyki: [
     { id: 'krem', nazwa: 'Krem Z', mam: true, do: 'twarz' }, { id: 'pasta', nazwa: 'Pasta Y', mam: true, do: 'zęby', kupione: '2030-01-02' },
@@ -106,7 +106,7 @@ export const przyklad = () => ({
   ],
   minimumDnia: ['Sen o czasie', 'Jedzenie według planu', 'Oczy', 'Zęby'],
   pierwszeDni: { rzeczy: ['Rutyna wieczorna', 'Łóżko o czasie', 'Jeden blok nauki'] },
-  cukierki: { koniec: '2030-01-01T12:00', zasady: ['Przycisk: 5 minut odliczania, woda, spacer.', 'Pomoc: zadzwoń do kogoś.'] },
+  cukierki: { koniec: '2030-01-01T12:00', cenaOpakowania: 7, opakowanTygodniowo: 3, zasady: ['Przycisk: 5 minut odliczania, woda, spacer.', 'Pomoc: zadzwoń do kogoś.'] },
   doZalatwienia: ['Klucze', 'Bilet'],
   pieniadze: { start: 200, budzety: { Hobby: 150, Książki: 80 }, vinted: ['Lampa 40–80 zł', 'Kapelusz'], wydane: [{ data: '2030-01-05', co: 'Piłka', kwota: 19.99, kategoria: 'Inne' }, { data: '2030-01-05', co: 'Kubek', kwota: 8, kategoria: 'Inne' }] },
 });

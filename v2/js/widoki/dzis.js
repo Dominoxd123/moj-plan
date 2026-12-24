@@ -1,5 +1,5 @@
 // Ekran Dziś: góra na całą szerokość, dzień jako pozioma wstęga, zaznaczanie w czterech obszarach.
-import { ZAKLADKI, esc, ikona, nawigacja, pasekTygodnia, przelacznikMinimum, przelacznikTreningu, przyciskOpoznienia, pytanieSkory, rutyna, wiersz, wpisy } from './wspolne.js';
+import { esc, ikona, nawigacja, pasekTygodnia, przelacznikMinimum, przelacznikTreningu, przyciskOpoznienia, pytanieSkory, rutyna, wiersz, wpisy } from './wspolne.js';
 import { NAZWY_TYPOW, ileCzasu, tekstDni } from './dzis-model.js';
 import { DNI_KROTKIE, naGodzine, zKlucza } from '../silnik/daty.js';
 
@@ -37,6 +37,7 @@ const scena = (m) => {
 // Do południa można jeszcze uzupełnić wczoraj.
 const zaproszenie = (m) => {
   if (m.wczoraj) return `<section class="karta zaproszenie"><div><h2>Wczoraj czeka na zamknięcie</h2><p class="podpis">Do południa. Zgadnę za Ciebie, Ty tylko poprawisz.</p></div><button class="przycisk glowny" data-akcja="zamykanie" data-k="${m.wczoraj}">Uzupełnij wczoraj</button></section>`;
+  if (m.raport) return `<section class="karta zaproszenie"><div><h2>Raport tygodnia gotowy</h2><p class="podpis">Co wyszło, co zmienić i jedno pytanie.</p></div><button class="przycisk glowny" data-akcja="raport" data-v="${m.raport}">Zobacz raport</button></section>`;
   return '';
 };
 const stopkaDnia = (m) => {
@@ -116,13 +117,6 @@ export const ekranDzis = (m, otwarte) => `${nawigacja()}
     <div><section class="karta"><h2>Rutyny na ${m.czyDzis ? 'dziś' : 'ten dzień'}</h2>${rutyna(m.rano, otwarte.has('rano'))}${rutyna(m.wieczor, otwarte.has('wieczor'))}${m.pytanieSkory ? pytanieSkory() : ''}</section>
     ${m.pierwszeDni || m.przyszly ? '' : `<section class="karta"><h2>Szybkie wpisy</h2>${wpisy(m)}</section>`}${sloik(m)}</div></div></div>
 </main>`;
-
-const CO_BEDZIE = {
-  postep: 'Profil drogi, zdobyte szczyty, wykresy i wnioski o Tobie.',
-};
-export const ekranWkrotce = (id) => `${nawigacja(id)}
-<main class="b wkrotce"><div class="start-gora" data-gora></div><div class="start-tresc"><p class="podpis">${ZAKLADKI.find(([z]) => z === id)[1]}</p><h1>Wkrótce</h1>
-  <p>${CO_BEDZIE[id]}</p><button class="przycisk" data-akcja="ekran" data-id="dzis">Wróć do Dziś</button></div></main>`;
 
 export const ekranStartowy = (maWpisy) => `<main class="start"><div class="start-gora" data-gora></div><div class="start-tresc"><h1>Wgraj swój plan</h1>
   <p>Aplikacja jest jeszcze pusta. Wybierz plik <b>dane.json</b>. Zostanie tylko na tym urządzeniu, nigdzie go nie wysyłam.</p>

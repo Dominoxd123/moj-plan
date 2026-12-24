@@ -1,0 +1,177 @@
+/* Zakładka Postęp: profil drogi, wykresy, kalendarz i raport tygodnia. */
+:root { --rok-1: #8fb79b; --rok-2: #689a78; --rok-3: #467a5a; --rok-4: #24513a; }
+@media (prefers-color-scheme: dark) { :root:not([data-motyw="jasny"]) { --rok-1: #3f6b56; --rok-2: #5f957a; --rok-3: #8fc3a3; --rok-4: #c9ecd5; } }
+:root[data-motyw="ciemny"] { --rok-1: #3f6b56; --rok-2: #5f957a; --rok-3: #8fc3a3; --rok-4: #c9ecd5; }
+.postep .segment.na-scenie button { padding: 0 6px; }
+.postep .makro b { font-variant-numeric: lining-nums tabular-nums; }
+.postep .licznik { margin-top: 6px; }
+.postep .odstep { margin-top: 10px; }
+.okragly.wstecz .ikona { transform: rotate(180deg); }
+.okragly:disabled { opacity: .3; }
+
+/* Profil drogi */
+.profil { position: relative; margin: 26px calc(-1 * max(18px, env(safe-area-inset-right))) -20px calc(-1 * max(18px, env(safe-area-inset-left))); }
+.profil svg { display: block; width: 100%; height: auto; }
+.profil ol { position: absolute; inset: 0; }
+.profil li { position: absolute; bottom: calc(var(--dol) + 9px); transform: translateX(-50%); width: 20%; display: grid; justify-items: center; text-align: center; font-size: 13px; line-height: 1.2; color: #cdd6e8; font-variant-numeric: tabular-nums; }
+.profil li b { font-weight: 500; }
+.profil .zdobyty { bottom: calc(var(--dol) + 25px); color: var(--na-scenie); }
+.profil .nastepny { color: #f0cf94; }
+
+/* Licznik i szczyty */
+.wielka { display: flex; align-items: baseline; gap: 10px; margin: 12px 0 14px; }
+.wielka b { font: 400 64px/.95 var(--tytul); letter-spacing: -.04em; font-variant-numeric: lining-nums; }
+.wielka span { color: var(--cichy); }
+.do-progu { display: grid; gap: 6px; margin-bottom: 14px; }
+.bez-przerwy .fakty-wyniku { margin-bottom: 8px; }
+.bez-przerwy .przyciski { margin-top: 14px; }
+.bez-przerwy .przyciski .przycisk { flex: 1 1 130px; }
+.bez-przerwy details { margin-top: 12px; }
+.szczyty ol { margin: 8px 0 10px; }
+.szczyty li { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 11px 0; border-top: 1px solid var(--linia); }
+.szczyty li:first-child { border-top: 0; }
+.szczyty li > span:nth-child(2) { display: grid; gap: 1px; }
+.szczyty li b { font-weight: 600; }
+.szczyty li i { font: 500 18px/1.2 var(--tytul); font-variant-numeric: lining-nums; }
+.szczyty li .pasek { margin-top: 6px; }
+.szczyty li .pasek i { font-size: 0; }
+.szczyty .zdobyty .kratka { background: var(--zielony); border-color: var(--zielony); color: var(--tlo-karty); }
+.szczyty .nastepny .kratka { border-color: var(--mosiadz); border-width: 2.5px; }
+
+/* Słoik */
+.ze-sloikiem { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 16px; align-items: center; }
+.ze-sloikiem .podpis { margin-top: 4px; }
+.rysunek-sloika { width: 84px; height: auto; display: block; }
+.rysunek-sloika .szklo { fill: color-mix(in srgb, var(--b-elastyczne) 14%, transparent); }
+.rysunek-sloika .kontur { fill: none; stroke: var(--b-elastyczne); stroke-width: 2.4; }
+.rysunek-sloika .zakretka { fill: var(--mosiadz); }
+.rysunek-sloika .blik { fill: none; stroke: var(--tlo-karty); stroke-width: 3; stroke-linecap: round; opacity: .7; }
+.postep .sloik .tekstowy { justify-self: start; margin: -8px 0 -6px; }
+
+/* Kalendarz roku */
+.rok .tytul { flex-wrap: nowrap; align-items: flex-start; }
+.rok .podpis { margin-top: 3px; }
+.strony { display: flex; margin: -6px -10px 0 0; }
+.miesiace { display: grid; gap: 3px; margin: 14px 0 12px; border-radius: 6px; }
+.miesiace > div { display: grid; grid-template-columns: 30px repeat(31, minmax(0, 1fr)); gap: 2px; align-items: center; }
+.miesiace span { font-size: 13px; line-height: 1; color: var(--cichy); }
+.miesiace i { aspect-ratio: 1; border-radius: 25%; background: color-mix(in srgb, var(--linia) 75%, transparent); }
+.miesiace .przed { background: none; box-shadow: inset 0 0 0 1px var(--linia); }
+.miesiace .dzis { outline: 2px solid var(--mosiadz); outline-offset: 0; }
+.miesiace .pod { outline: 2px solid var(--atrament); }
+.miesiace .s1, .skala-kolorow .s1 { background: var(--rok-1); }
+.miesiace .s2, .skala-kolorow .s2 { background: var(--rok-2); }
+.miesiace .s3, .skala-kolorow .s3 { background: var(--rok-3); }
+.miesiace .s4, .skala-kolorow .s4 { background: var(--rok-4); }
+.skala-kolorow { display: flex; align-items: center; justify-content: flex-end; gap: 4px; font-size: 13.5px; color: var(--cichy); }
+.skala-kolorow i { width: 13px; height: 13px; border-radius: 3px; }
+.skala-kolorow span:first-child { margin-right: 4px; }
+.skala-kolorow span:last-child { margin-left: 4px; }
+
+/* Wykresy */
+.pasek-zakresu .segment { background: var(--tlo-karty); }
+.karta-wykresu .tytul { align-items: flex-start; }
+.wynik-wykresu { display: grid; justify-items: end; text-align: right; }
+.wynik-wykresu b { font: 500 26px/1.05 var(--tytul); font-variant-numeric: lining-nums; }
+.wykres { --kolor: var(--b-elastyczne); padding-left: 30px; margin-top: 18px; border-radius: 6px; }
+.wykres.zielony { --kolor: var(--zielony); }
+.wykres.mosiezny { --kolor: var(--mosiadz); }
+.pole-wykresu { position: relative; height: 150px; }
+.niski .pole-wykresu { height: 84px; }
+.siatka { position: absolute; left: 0; right: 0; height: 1px; margin-bottom: -.5px; background: var(--linia); font-style: normal; }
+.siatka span { position: absolute; right: 100%; top: 50%; transform: translateY(-50%); padding-right: 7px; font-size: 13px; line-height: 1; color: var(--cichy); font-variant-numeric: tabular-nums; }
+.linia-celu { position: absolute; left: 0; right: 0; border-top: 1.5px dashed var(--cichy); font-style: normal; pointer-events: none; }
+.linia-celu span { position: absolute; right: 100%; top: -.75px; transform: translateY(-50%); padding-right: 7px; font-size: 13px; font-weight: 600; line-height: 1; color: var(--atrament); font-variant-numeric: tabular-nums; }
+.slupki { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+.slot { position: relative; display: flex; align-items: flex-end; justify-content: center; touch-action: pan-y; }
+.slot i { width: min(24px, 74%); border-radius: 4px 4px 0 0; background: var(--kolor); }
+.slot.trwa i { background: color-mix(in srgb, var(--kolor) 50%, var(--tlo-karty)); }
+.slot.przed::after { content: ""; width: min(24px, 74%); height: 3px; border-radius: 2px; background: var(--linia); }
+.slot.pod::before { content: ""; position: absolute; inset: -4px 0 0; border-radius: 4px; background: color-mix(in srgb, var(--atrament) 9%, transparent); }
+.slot b { position: absolute; left: 50%; width: 9px; height: 9px; border-radius: 50%; transform: translate(-50%, 50%); background: var(--kolor); box-shadow: 0 0 0 2px var(--tlo-karty); }
+.srednie { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.srednie path { fill: none; stroke: var(--atrament); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.os-x { position: relative; height: 20px; margin-top: 7px; font-size: 13px; line-height: 1.3; color: var(--cichy); font-variant-numeric: tabular-nums; }
+.os-x span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.klucz-wykresu { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; color: var(--cichy); margin: 6px 0; }
+.klucz-wykresu span { display: inline-flex; align-items: center; gap: 7px; }
+.klucz-wykresu .kropka { width: 9px; height: 9px; border-radius: 50%; background: var(--b-elastyczne); }
+.klucz-wykresu .kreska { width: 16px; height: 2px; background: var(--atrament); }
+.klucz-wykresu .kratka-koloru { width: 11px; height: 11px; border-radius: 3px; background: color-mix(in srgb, var(--zielony) 50%, var(--tlo-karty)); }
+.klucz-wykresu .kreski { width: 18px; border-top: 1.5px dashed var(--cichy); }
+.karta-wykresu > .podpis { margin-top: 8px; }
+.godziny-celow > div { margin-top: 16px; }
+.godziny-celow .wykres { margin-top: 24px; }
+.ten-tydzien { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 12px; margin-bottom: 6px; }
+.ten-tydzien b { font-weight: 600; }
+.ten-tydzien span { color: var(--cichy); font-size: 14.5px; font-variant-numeric: tabular-nums; }
+.czeka-na-dane ul { margin: 8px 0 14px; display: grid; gap: 6px; }
+.dymek { position: fixed; left: 0; top: 0; z-index: 40; display: grid; padding: 7px 12px; border-radius: 10px; background: var(--atrament); color: var(--tlo-karty); font-size: 14px; line-height: 1.25; text-align: center; pointer-events: none; opacity: 0; transition: opacity .12s; }
+.dymek b { font: 500 19px/1.15 var(--tytul); font-variant-numeric: lining-nums; }
+.dymek.widac { opacity: 1; }
+
+/* Wnioski */
+.wnioski > p { margin: 8px 0 12px; }
+.wnioski > .podpis { margin: 12px 0 0; }
+.wnioski li { padding: 14px 0; border-top: 1px solid var(--linia); display: grid; gap: 9px; }
+.wnioski ul { margin-top: 10px; }
+.wnioski li > p { font: 500 19px/1.28 var(--tytul); font-variant-numeric: lining-nums; }
+.wnioski li div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 12px; align-items: baseline; font-size: 14.5px; }
+.wnioski li .pasek { grid-column: 1 / -1; }
+.wnioski li div b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.wnioski details ul { margin-top: 0; }
+.wnioski li div + div .pasek i { background: var(--b-rutyna); }
+.liczby-tabela.karta { padding-block: 6px; }
+.liczby-tabela.karta > summary { min-height: 48px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; font-weight: 500; color: var(--mosiadz-tekst); list-style: none; }
+.liczby-tabela > summary::-webkit-details-marker { display: none; }
+.liczby-tabela > summary .ikona { width: 20px; transition: transform .2s; }
+.liczby-tabela[open] > summary .ikona { transform: rotate(90deg); }
+.przewijana { overflow-x: auto; max-height: 420px; margin: 0 -18px; padding: 0 18px 12px; }
+.postep table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+.postep th { text-align: left; font-weight: 500; }
+.postep th, .postep td { padding: 9px 0; border-top: 1px solid var(--linia); vertical-align: top; }
+.postep td, .postep thead th:not(:first-child) { text-align: right; padding-left: 12px; white-space: nowrap; }
+.postep thead th { border-top: 0; font-size: 14px; color: var(--cichy); padding: 4px 0; }
+.postep th small { display: block; font-weight: 400; }
+
+/* Raport tygodnia */
+.wybor-tygodnia { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px; border-radius: 18px; background: var(--tlo-karty); text-align: center; }
+.wybor-tygodnia p { display: grid; }
+.wybor-tygodnia b { font: 500 19px/1.25 var(--tytul); font-variant-numeric: lining-nums; }
+.wyszlo ol { counter-reset: w; margin-top: 8px; }
+.wyszlo li { counter-increment: w; display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-top: 1px solid var(--linia); font: 500 19px/1.28 var(--tytul); font-variant-numeric: lining-nums; }
+.wyszlo li:first-child { border-top: 0; }
+.wyszlo li::before { content: counter(w); font: 500 24px/1 var(--tytul); color: var(--mosiadz-tekst); }
+.do-zmiany { background: var(--mosiadz-pole); color: var(--na-mosiadzu); }
+.do-zmiany p { margin-top: 8px; font-size: 17px; }
+.liczby-tygodnia table { margin-top: 6px; }
+.liczby-tygodnia .podpis { margin-top: 10px; }
+.pytanie-tygodnia form { display: grid; gap: 10px; margin-top: 8px; justify-items: start; }
+.pytanie-tygodnia label { font-size: 17px; }
+.pytanie-tygodnia textarea { width: 100%; padding: 11px 12px; font: 400 17px/1.4 var(--tekst); color: inherit; border: 1px solid var(--linia-mocna); border-radius: var(--rog); background: var(--tlo-pola); resize: vertical; }
+.pytanie-tygodnia textarea::placeholder { color: var(--cichy); opacity: 1; }
+.dla-claude { display: grid; gap: 12px; }
+.dla-claude .zgody { margin: -4px 0; }
+.podglad-tekstu { margin: 0; max-height: 300px; overflow: auto; overscroll-behavior: contain; padding: 14px; border-radius: var(--rog); border: 1px solid var(--linia); background: var(--tlo-pola); font: 400 14.5px/1.5 var(--tekst); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+@media (max-width: 1023px) { .postep .kolumny .najpierw { order: -1; } }
+@media (min-width: 1024px) {
+  .postep .plaska .segment { max-width: 340px; }
+  .postep .plaska { grid-template-columns: minmax(250px, 1fr) minmax(0, 1.1fr) minmax(0, 1.5fr); }
+  .profil { grid-column: 1 / -1; margin: 6px -40px -28px; }
+  .profil li { bottom: calc(var(--dol-l) + 12px); font-size: 15px; }
+  .profil .zdobyty { bottom: calc(var(--dol-l) + 30px); }
+  .miesiace { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(6, auto); grid-auto-flow: column; gap: 4px 36px; }
+  .miesiace > div { gap: 3px; }
+  .postep .licznik { margin-top: 0; }
+  .rok, .liczby-tabela { order: 3; }
+  .pasek-zakresu, .wybor-tygodnia { width: 420px; }
+  .pole-wykresu { height: 170px; }
+  .podglad-tekstu { max-height: 430px; }
+}
+@media (max-width: 359px) {
+  .profil li { font-size: 12px; }
+  .postep .liczby-tygodnia table { font-size: 14px; }
+  .postep .liczby-tygodnia td, .postep .liczby-tygodnia thead th:not(:first-child) { padding-left: 7px; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) { .postep .segment.na-scenie button { padding: 0 2px; font-size: 15px; } .kolumny.wykresow { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kolumny.wykresow > div:last-child { grid-column: 1 / -1; order: -1; } }

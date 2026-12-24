@@ -2,7 +2,7 @@
 // Rysunek ma 400×340 jednostek, a pasma i las ciągną się na boki, żeby wypełnić szeroki ekran.
 const BOK = 900;
 
-function losowe(s) {
+export function losowe(s) {
   return () => {
     s = (s + 0x6D2B79F5) | 0;
     let t = Math.imul(s ^ (s >>> 15), 1 | s);
@@ -15,7 +15,7 @@ export const mieszaj = (a, b, t) => {
   const A = skladowe(a), B = skladowe(b), x = Math.max(0, Math.min(1, t));
   return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * x)).join(' ')})`;
 };
-function poszarp(pkt, moc, los, razy = 4) {
+export function poszarp(pkt, moc, los, razy = 4) {
   for (let k = 0; k < razy; k++) {
     const o = [pkt[0]];
     for (let i = 1; i < pkt.length; i++) {
@@ -26,7 +26,7 @@ function poszarp(pkt, moc, los, razy = 4) {
   }
   return pkt;
 }
-const linia = (p, start = 'M') => p.map((q, i) => `${i ? 'L' : start}${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join('');
+export const linia = (p, start = 'M') => p.map((q, i) => `${i ? 'L' : start}${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join('');
 
 // Szlak jako gęsta łamana, więc każde miejsce na nim da się policzyć bez przeglądarki.
 const ZAKRETY = [[38, 322], [120, 306], [176, 300], [150, 280], [92, 268], [112, 252], [176, 246], [196, 232], [168, 216], [132, 208], [150, 192], [190, 186], [206, 170], [190, 156], [176, 146], [196, 132], [210, 118], [204, 100], [212, 76]];
