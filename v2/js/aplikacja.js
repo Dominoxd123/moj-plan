@@ -11,7 +11,11 @@ import { pomin, propozycje, ratunek, wrzuc, wyjmij, wylosuj } from './silnik/slo
 import { eksportuj, wczytajPlik } from './silnik/import.js';
 import { dolaczStare, dolaczWydatki } from './silnik/migracja.js';
 import { pokazLiczbe } from './silnik/liczby.js';
-import { KLUCZ_STANU, wczytaj, zapiszDane, zapiszStan } from './magazyn.js';
+import { KLUCZ_STANU, wczytaj, zapiszDane } from './magazyn.js';
+import { nowaSynchronizacja } from './synchronizacja.js';
+import { opisBledu } from './chmura.js';
+import { opisPolaczenia, rozpoznaj, sprawdzAdres, sprawdzKlucz } from './silnik/polaczenie.js';
+import { czescUstawien, gotoweLaczenie, oknoLaczenia, opisStanu } from './widoki/polaczenie.js';
 import { modelDzis } from './widoki/dzis-model.js';
 import { kluczeMikro, modelJedzenia, wartosciMikro } from './widoki/jedzenie-model.js';
 import { ekranJedzenie, sumaListy } from './widoki/jedzenie.js';
@@ -64,9 +68,53 @@ function powiedz(t) {
   toast = setTimeout(() => napis.classList.remove('widac'), 2600);
 }
 function zapisz() {
-  try { zapiszStan(localStorage, stan); return true; } catch { powiedz('Nie udało się zapisać. Zwolnij miejsce w urządzeniu.'); return false; }
+  try { if (synchro.zapisz(stan)) wyslijZaraz(); return true; } catch { powiedz('Nie udało się zapisać. Zwolnij miejsce w urządzeniu.'); return false; }
 }
 const zmien = () => { zapisz(); return rysuj(); };
+
+/* Synchronizacja telefonu z laptopem */
+const CO_ILE = 15000, PO_ZMIANIE = 1500, DWA_DNI = 2 * 86400000;
+let czekaNaWyslanie, przepis = '';
+const synchro = nowaSynchronizacja({
+  magazyn: localStorage, kluczStanu: KLUCZ_STANU, podajStan: () => stan, naStatus: pokazStanSynchro,
+  poZmianie: (nowy) => {
+    stan = nowy;
+    if (dane && domknijMinione(dane, stan, zegar())) zapisz();
+    if (!pisze()) rysuj();
+  },
+});
+const pisze = () => !!document.activeElement?.matches?.('input:not([type=file]), textarea, [data-wykres]') && korzen.contains(document.activeElement);
+function wyslijZaraz() {
+  clearTimeout(czekaNaWyslanie);
+  czekaNaWyslanie = setTimeout(synchro.synchronizuj, PO_ZMIANIE);
+}
+// Podmieniamy samo zdanie, żeby nie zabrać przycisku spod palca.
+function pokazStanSynchro() {
+  const s = synchro.status(), zdanie = okno.querySelector('[data-stan-synchro]');
+  if (o?.rodzaj !== 'ustawienia' || s.trwa) return;
+  if (!zdanie || !!okno.querySelector('[data-akcja=synchronizuj]') === s.wygasla) rysujOkno(); else zdanie.textContent = opisStanu(s, zegar());
+}
+// Na ekranie Dziś tylko to, co wymaga ruchu: wygasłe logowanie albo długa przerwa.
+function klopotSynchro() {
+  const s = synchro.status();
+  return s.polaczona && (s.wygasla || (s.blad && s.ostatnio && zegar() - s.ostatnio > DWA_DNI)) ? s : null;
+}
+async function polaczUrzadzenia() {
+  if (!gotoweLaczenie(o)) return;
+  const a = sprawdzAdres(o.adres), k = sprawdzKlucz(o.klucz), okienko = o;
+  o.blad = a.blad || k.blad || '';
+  if (o.blad) { rysujOkno(); return; }
+  o.trwa = true;
+  rysujOkno();
+  const kod = await synchro.polacz({ adres: a.adres, klucz: k.klucz, email: o.email.trim(), haslo: o.haslo });
+  okienko.trwa = false;
+  if (o === okienko) {
+    if (kod) { o.blad = opisBledu(kod); rysujOkno(); return; }
+    schowajOkno();
+  }
+  rysuj();
+  if (!kod) powiedz('Połączone. Wpisy będą takie same na obu urządzeniach.');
+}
 
 const postepTeraz = () => modelPostepu({ dane, stan, teraz: zegar(), widok: wPostepie });
 function rysuj() {
@@ -77,7 +125,7 @@ function rysuj() {
     gora.ustaw(0, true);
     return null;
   }
-  const m = modelDzis({ dane, stan, teraz: zegar(), klucz });
+  const m = { ...modelDzis({ dane, stan, teraz: zegar(), klucz }), synchro: klopotSynchro() };
   const zakladka = {
     jedzenie: () => ekranJedzenie(modelJedzenia({ dane, stan, teraz: zegar(), klucz, widok: wJedzeniu }), m.tydzien, otwarte),
     wyglad: () => ekranWyglad({ ...modelWygladu({ dane, stan, teraz: zegar(), klucz, widok: wWygladzie, zdjecia }), pasek: m.tydzien }),
@@ -137,7 +185,8 @@ function rysujOkno() {
     ciezko: () => oknoCiezko({ wygrana: o.wygrana, ile: stan.sloik.length, ratunek: ratunek(dane) }),
     sloik: () => oknoSloika(stan),
     potkniecie: () => oknoPotkniecia(o),
-    ustawienia: () => oknoUstawien({ motyw: stan.ustawienia.motyw, wstep: !stan.ustawienia.pominPierwszeDni, pora: naGodzine(poraZamkniecia(dane)), komunikat: o.komunikat || '' }),
+    ustawienia: () => oknoUstawien({ motyw: stan.ustawienia.motyw, wstep: !stan.ustawienia.pominPierwszeDni, pora: naGodzine(poraZamkniecia(dane)), komunikat: o.komunikat || '', synchro: czescUstawien(synchro.status(), zegar()), razem: synchro.status().polaczona }),
+    laczenie: () => oknoLaczenia(o),
     pytanie: () => oknoPytania(o),
   }[o.rodzaj]();
   const miejsce = okno.querySelector('[data-gora]');
@@ -287,7 +336,7 @@ async function wgraj(plik) {
     };
     if (!Object.keys(stan.dni).length) { podmien(); return; }
     naTak = podmien;
-    otworz({ rodzaj: 'pytanie', tytul: 'Wczytać kopię?', tekst: `Kopia zastąpi obecne wpisy na tym urządzeniu. Jest w niej ${Object.keys(w.stan.dni).length} zapisanych dni, a tutaj ${Object.keys(stan.dni).length}.`, tak: 'Wczytaj kopię' });
+    otworz({ rodzaj: 'pytanie', tytul: 'Wczytać kopię?', tekst: `Kopia zastąpi obecne wpisy na tym urządzeniu. Jest w niej ${Object.keys(w.stan.dni).length} zapisanych dni, a tutaj ${Object.keys(stan.dni).length}.${synchro.status().polaczona ? ' To samo stanie się na drugim urządzeniu.' : ''}`, tak: 'Wczytaj kopię' });
   }
 }
 async function zapiszKopie() {
@@ -570,6 +619,16 @@ const akcje = {
   ustawienia: () => otworz({ rodzaj: 'ustawienia' }),
   motyw: (b) => { stan.ustawienia.motyw = b.dataset.v; zmien(); rysujOkno(); },
   wstep: () => { stan.ustawienia.pominPierwszeDni = !stan.ustawienia.pominPierwszeDni; zmien(); rysujOkno(); },
+  laczenie: () => {
+    const k = synchro.konto(), ponownie = !!k && !k.token;
+    otworz({ rodzaj: 'laczenie', ponownie, adres: k?.adres || '', klucz: k?.klucz || '', email: k?.email || '', haslo: '', blad: '', trwa: false });
+    // Pobieramy zawczasu, bo Safari pozwala kopiować tylko od razu po stuknięciu.
+    fetch('baza/tabela.sql').then((r) => (r.ok ? r.text() : '')).then((t) => { przepis = t; }).catch(() => {});
+  },
+  kopiujPrzepis: async () => powiedz(przepis && await skopiuj(przepis) ? 'Przepis skopiowany. Wklej go w SQL Editor.' : 'Nie udało się skopiować. Sprawdź internet i spróbuj jeszcze raz.'),
+  kopiujPolaczenie: async () => powiedz(await skopiuj(opisPolaczenia(synchro.konto())) ? 'Skopiowane, bez hasła. Wklej na telefonie w polu z adresem.' : 'Nie udało się skopiować.'),
+  synchronizuj: async () => { const kod = await synchro.synchronizuj(); powiedz(kod ? opisBledu(kod) : 'Wszystko aktualne.'); },
+  rozlacz: async () => { await synchro.rozlacz(); if (o?.rodzaj === 'ustawienia') rysujOkno(); rysuj(); powiedz('Rozłączone. Wpisy zostają na tym urządzeniu.'); },
   kopia: zapiszKopie,
   schowaj: () => schowajOkno(),
   tak: () => naTak?.(),
@@ -579,14 +638,19 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-akcja]');
   if (b) akcje[b.dataset.akcja]?.(b);
   // Zamykanie stuknięciem obok zgubiłoby poprawki, więc tam działa tylko krzyżyk.
-  else if (e.target === okno && !['zamykanie', 'sprawdzian', 'rekord', 'kwota', 'potkniecie'].includes(o?.rodzaj)) schowajOkno();
+  else if (e.target === okno && !['zamykanie', 'sprawdzian', 'rekord', 'kwota', 'potkniecie', 'laczenie'].includes(o?.rodzaj)) schowajOkno();
 });
 document.addEventListener('input', (e) => {
   if (e.target.id === 'w-trudne') o.tekst = e.target.value;
   const { czas, wpis } = e.target.dataset;
   if (wpis) {
     o[wpis] = e.target.value;
-    okno.querySelector('[data-zapis]').disabled = !{ sprawdzian: gotowySprawdzian, rekord: gotowyRekord, kwota: gotowaKwota, potkniecie: gotowePotkniecie }[o.rodzaj](o);
+    // Połączenie skopiowane z drugiego urządzenia wypełnia oba pola naraz.
+    if (o.rodzaj === 'laczenie' && ['adres', 'klucz'].includes(wpis)) {
+      const { adres, klucz } = rozpoznaj(e.target.value);
+      if (adres && klucz) { Object.assign(o, { adres, klucz }); rysujOkno(); okno.querySelector('#w-lacz-email').focus(); return; }
+    }
+    okno.querySelector('[data-zapis]').disabled = !{ sprawdzian: gotowySprawdzian, rekord: gotowyRekord, kwota: gotowaKwota, potkniecie: gotowePotkniecie, laczenie: gotoweLaczenie }[o.rodzaj](o);
   }
   if ('kwota' in e.target.dataset) wKasie.kwota = e.target.value;
   if ('suwakPole' in e.target.dataset) przesunSuwak(e.target.closest('[data-suwak]'), +e.target.value);
@@ -598,6 +662,7 @@ document.addEventListener('input', (e) => {
 });
 document.addEventListener('submit', (e) => {
   e.preventDefault();
+  if (e.target.dataset.formularz === 'laczenie') { polaczUrzadzenia(); return; }
   const pole = e.target.elements.tekst;
   if (e.target.dataset.formularz === 'sprawa') {
     if (!dodajSprawe(stan, pole.value)) return;
@@ -682,17 +747,19 @@ document.addEventListener('toggle', (e) => {
 // Zegar i północ. W trakcie pisania ekranu nie ruszamy.
 function odswiez() {
   if (!dane || document.hidden) return;
-  const dzis = kluczDnia(zegar()), pisze = document.activeElement?.matches?.('input:not([type=file]), textarea, [data-wykres]');
+  const dzis = kluczDnia(zegar());
   if (dzis !== dzisiaj) {
     if (klucz === dzisiaj) { klucz = dzis; odRazu = true; }
     dzisiaj = dzis;
   }
   if (domknijMinione(dane, stan, zegar())) zapisz();
-  if (!pisze) rysuj();
+  if (!pisze()) rysuj();
   if (!okno.open) pokazSzczyt();
 }
 setInterval(odswiez, 30000);
-document.addEventListener('visibilitychange', odswiez);
+document.addEventListener('visibilitychange', () => { odswiez(); if (document.hidden) synchro.wypchnij(); else synchro.synchronizuj(); });
+setInterval(() => { if (!document.hidden) synchro.synchronizuj(); }, CO_ILE);
+addEventListener('online', synchro.synchronizuj);
 // Druga karta coś zapisała: bierzemy nowszy zapis, żeby go nie nadpisać.
 addEventListener('storage', (e) => { if (e.key === KLUCZ_STANU || e.key === null) { ({ dane, stan } = wczytaj(localStorage)); if (!okno.open) rysuj(); } });
 
@@ -703,4 +770,5 @@ if (dane) {
 }
 rysuj();
 if (dane) pokazSzczyt();
+synchro.synchronizuj();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');

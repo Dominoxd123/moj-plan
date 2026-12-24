@@ -82,7 +82,7 @@ export function zapiszSprawdzian(stan, { id, data, przedmiot, rodzaj, temat }) {
   const nazwa = czysty(przedmiot);
   if (!nazwa || !/^\d{4}-\d{2}-\d{2}$/.test(data || '') || !RODZAJE[rodzaj]) return null;
   const lista = (stan.sprawdziany ||= []);
-  const s = { id: id || `s${1 + Math.max(0, ...lista.map((x) => +x.id.slice(1)))}`, data, przedmiot: nazwa, rodzaj, temat: String(temat || '').trim() };
+  const s = { id: id || `s${Date.now().toString(36)}${lista.length}`, data, przedmiot: nazwa, rodzaj, temat: String(temat || '').trim() };
   const i = lista.findIndex((x) => x.id === s.id);
   if (i < 0) lista.push(s); else lista[i] = s;
   return s;

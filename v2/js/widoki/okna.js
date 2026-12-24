@@ -117,11 +117,12 @@ export const oknoPotkniecia = (o) => `${naglowek('Zapisz potknięcie', 'Zdarza s
   <div class="stopka"><button class="przycisk cichy" type="button" data-akcja="ciezko">Jest ciężko</button><button class="przycisk glowny" type="button" data-akcja="zapiszPotkniecie" data-zapis ${gotowePotkniecie(o) ? '' : 'disabled'}>Zapisz</button></div>`;
 
 const MOTYWY = [['systemowy', 'Jak w systemie'], ['jasny', 'Jasny'], ['ciemny', 'Ciemny']];
-export const oknoUstawien = ({ motyw, wstep, pora, komunikat }) => `${naglowek('Ustawienia')}
+export const oknoUstawien = ({ motyw, wstep, pora, komunikat, synchro, razem }) => `${naglowek('Ustawienia')}
   <section><h3>Wygląd</h3><div class="wybor maly">${MOTYWY.map(([id, n]) => `<button type="button" data-akcja="motyw" data-v="${id}" aria-pressed="${motyw === id}">${n}</button>`).join('')}</div></section>
   <section><button class="minimum" type="button" data-akcja="wstep" aria-pressed="${wstep}"><span><b>Pierwsze 7 dni z trzema rzeczami</b><small>Wyłącz, jeśli chcesz od razu cały plan.</small></span><i></i></button></section>
   <section><h3>Przypomnienie</h3><p>Ustaw w telefonie zwykły budzik na ${pora} i nazwij go „Zamknij dzień”.</p></section>
-  <section><h3>Twoje dane</h3><p class="podpis">Wpisy są tylko na tym urządzeniu. Co jakiś czas zapisz kopię.</p>
+  ${synchro}
+  <section><h3>Twoje dane</h3><p class="podpis">${razem ? 'Wpisy są na tym urządzeniu i w Twojej bazie, a zdjęcia tylko tutaj. Kopia dalej się przydaje.' : 'Wpisy są tylko na tym urządzeniu. Co jakiś czas zapisz kopię.'}</p>
     <div class="przyciski"><button class="przycisk" type="button" data-akcja="kopia">Zapisz kopię</button><label class="przycisk">Wgraj plan albo kopię<input class="plik" type="file" accept="application/json,.json"></label></div>
     <p class="blad" role="alert">${esc(komunikat)}</p></section>`;
 

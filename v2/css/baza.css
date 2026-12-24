@@ -177,3 +177,8 @@ button:disabled { cursor: default; opacity: .62; }
 @media (max-width: 1023px) { .tylko-laptop { display: none !important; } }
 @media (min-width: 1024px) { #komunikat { bottom: 28px; } .tylko-telefon { display: none !important; } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; } }
+
+/* Synchronizacja */
+.laczenie-pola { display: grid; gap: 14px; }
+.kroki li > .przycisk { margin: 6px 0 2px; }
+.lamane { overflow-wrap: anywhere; }

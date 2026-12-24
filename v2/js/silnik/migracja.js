@@ -49,7 +49,7 @@ export function przeniesStare(stary, start, najstarszy = null) {
 }
 
 const dzienMs = (k) => Date.UTC(...k.split('-').map((n, i) => (i === 1 ? n - 1 : +n)));
-const tenSam = (a, b) => Math.abs(a.kwota - b.kwota) < 0.005 && Math.abs(dzienMs(a.data) - dzienMs(b.data)) <= 86400000;
+export const tenSam = (a, b) => Math.abs(a.kwota - b.kwota) < 0.005 && Math.abs(dzienMs(a.data) - dzienMs(b.data)) <= 86400000;
 
 // Dodaje wydatki z danych, ale pomija te, które już są (ta sama kwota, najwyżej dzień różnicy).
 // Każdy bierzemy tylko raz, więc usunięty albo poprawiony nie wraca.

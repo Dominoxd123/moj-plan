@@ -49,13 +49,15 @@ test('sprawdzian w sam dzień i miniony nie zajmują nauki, a w przerwie nie ma 
 
 test('zapis, poprawka, usunięcie i kopia', () => {
   const s = stanZ(['sprawdzian', 'Wiedza o: sztuce.', '2030-01-18']);
-  assert.deepEqual(s.sprawdziany, [{ id: 's1', data: '2030-01-18', przedmiot: 'Wiedza o sztuce', rodzaj: 'sprawdzian', temat: '' }]);
+  const { id } = s.sprawdziany[0];
+  assert.match(id, /^s\w+$/);
+  assert.deepEqual(s.sprawdziany, [{ id, data: '2030-01-18', przedmiot: 'Wiedza o sztuce', rodzaj: 'sprawdzian', temat: '' }]);
   zapiszSprawdzian(s, { ...s.sprawdziany[0], data: '2030-01-17' });
   assert.deepEqual([s.sprawdziany.length, s.sprawdziany[0].data], [1, '2030-01-17']);
   assert.equal(zapiszSprawdzian(s, { rodzaj: 'sprawdzian', przedmiot: ' ', data: '2030-01-18' }), null);
   assert.equal(zapiszSprawdzian(s, { rodzaj: 'sprawdzian', przedmiot: 'Chemia', data: '' }), null);
   assert.deepEqual(wczytajPlik(eksportuj(s, dane), '2030-01-14').stan.sprawdziany, s.sprawdziany);
-  usunSprawdzian(s, 's1');
+  usunSprawdzian(s, id);
   assert.deepEqual(s.sprawdziany, []);
   const stary = pustyStan('2030-01-01'); delete stary.sprawdziany;
   assert.equal(nauka(stary, '2030-01-14'), 'Nauka szkolna: chemia');

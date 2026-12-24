@@ -123,7 +123,7 @@ const porownanie = (r) => `<section class="karta liczby-tygodnia"><h2>Tydzień w
 const zgoda = (m, id, nazwa, jest) => (jest ? `<button class="wiersz" data-akcja="dlaClaude" data-v="${id}" aria-pressed="${!!m.wybor[id]}"><span class="kratka">${ikona('ptaszek')}</span><span class="nazwa">${esc(nazwa)}</span></button>` : '');
 const dlaClaude = (m) => {
   const r = m.raport, zgody = zgoda(m, 'licznik', r.licznik?.nazwa, r.licznik) + zgoda(m, 'waga', 'Waga', r.teraz.some((x) => x.id === 'waga')) + zgoda(m, 'zdania', 'Moje zdania i odpowiedź', r.zdania.length || r.odpowiedz);
-  return `<section class="karta dla-claude"><h2>Zapytaj Claude</h2><p class="podpis">Kopiuję poniższy tekst, a Ty wklejasz go w rozmowie. Aplikacja sama niczego nie wysyła.</p>${zgody ? `<div class="zgody" role="group" aria-label="Co ma być w tekście">${zgody}</div>` : ''}
+  return `<section class="karta dla-claude"><h2>Zapytaj Claude</h2><p class="podpis">Kopiuję poniższy tekst, a Ty wklejasz go w rozmowie. Aplikacja sama niczego do Claude nie wysyła.</p>${zgody ? `<div class="zgody" role="group" aria-label="Co ma być w tekście">${zgody}</div>` : ''}
     <pre class="podglad-tekstu" id="tekst-claude" data-przewin tabindex="0" role="region" aria-label="Tekst do skopiowania">${esc(m.tekst)}</pre><button class="przycisk glowny duzy" data-akcja="kopiujDlaClaude">Skopiuj dla Claude</button></section>`;
 };
 const raport = (m) => {

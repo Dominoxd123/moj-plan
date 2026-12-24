@@ -36,6 +36,7 @@ const scena = (m) => {
 
 // Do południa można jeszcze uzupełnić wczoraj.
 const zaproszenie = (m) => {
+  if (m.synchro) return `<section class="karta zaproszenie"><div><h2>${m.synchro.wygasla ? 'Zaloguj się ponownie' : 'Wpisy czekają na wysłanie'}</h2><p class="podpis">${m.synchro.wygasla ? 'Telefon i laptop przestały się łączyć. Wpisy są bezpieczne na tym urządzeniu.' : 'Od ponad dwóch dni nie mogę połączyć się z bazą. Wpisy są bezpieczne na tym urządzeniu.'}</p></div><button class="przycisk glowny" data-akcja="${m.synchro.wygasla ? 'laczenie' : 'ustawienia'}">${m.synchro.wygasla ? 'Zaloguj się' : 'Sprawdź'}</button></section>`;
   if (m.wczoraj) return `<section class="karta zaproszenie"><div><h2>Wczoraj czeka na zamknięcie</h2><p class="podpis">Do południa. Zgadnę za Ciebie, Ty tylko poprawisz.</p></div><button class="przycisk glowny" data-akcja="zamykanie" data-k="${m.wczoraj}">Uzupełnij wczoraj</button></section>`;
   if (m.raport) return `<section class="karta zaproszenie"><div><h2>Raport tygodnia gotowy</h2><p class="podpis">Co wyszło, co zmienić i jedno pytanie.</p></div><button class="przycisk glowny" data-akcja="raport" data-v="${m.raport}">Zobacz raport</button></section>`;
   return '';
