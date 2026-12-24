@@ -1,0 +1,68 @@
+// Najpierw sieć, potem pamięć. WERSJA to skrót z treści plików, a test pilnuje, żeby się zgadzał.
+const WERSJA = '853cc0574c';
+const PAMIEC = `mojplan2-${WERSJA}`;
+const PLIKI = [
+  './',
+  './css/baza.css',
+  './css/dzis.css',
+  './czcionki/czcionki.css',
+  './czcionki/instrument-latin-ext.woff2',
+  './czcionki/instrument-latin.woff2',
+  './czcionki/newsreader-latin-ext.woff2',
+  './czcionki/newsreader-latin.woff2',
+  './ikony/ikona-180.png',
+  './ikony/ikona-192.png',
+  './ikony/ikona-512.png',
+  './index.html',
+  './js/aplikacja.js',
+  './js/magazyn.js',
+  './js/silnik/daty.js',
+  './js/silnik/import.js',
+  './js/silnik/jedzenie.js',
+  './js/silnik/liczby.js',
+  './js/silnik/migracja.js',
+  './js/silnik/opoznienia.js',
+  './js/silnik/plan.js',
+  './js/silnik/postep.js',
+  './js/silnik/rutyny.js',
+  './js/silnik/sloik.js',
+  './js/silnik/stan.js',
+  './js/silnik/zadania.js',
+  './js/silnik/zamykanie.js',
+  './js/widoki/dzis-model.js',
+  './js/widoki/dzis.js',
+  './js/widoki/gora.js',
+  './js/widoki/okna.js',
+  './js/widoki/wspolne.js',
+  './manifest.json',
+];
+const CZEKAJ = 3500;
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(PAMIEC).then((c) => c.addAll(PLIKI.map((p) => new Request(p, { cache: 'reload' })))).then(() => self.skipWaiting()));
+});
+// Kasujemy tylko własne starsze wersje. Pamięci pierwszej aplikacji nie ruszamy.
+self.addEventListener('activate', (e) => {
+  e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => n.startsWith('mojplan2-') && n !== PAMIEC).map((n) => caches.delete(n)))).then(() => self.clients.claim()));
+});
+async function zSieci(prosba) {
+  const odp = await fetch(prosba.url, { cache: 'no-cache' });
+  if (odp.ok) (await caches.open(PAMIEC)).put(prosba, odp.clone());
+  return odp;
+}
+self.addEventListener('fetch', (e) => {
+  const { request } = e;
+  if (request.method !== 'GET' || !request.url.startsWith(self.registration.scope)) return;
+  e.respondWith((async () => {
+    const siec = zSieci(request);
+    siec.catch(() => {});
+    // Przy słabym zasięgu nie czekamy w nieskończoność.
+    const zPamieci = async () => (await caches.match(request, { ignoreSearch: true })) || (request.mode === 'navigate' ? caches.match('./index.html') : undefined);
+    try {
+      const odp = await Promise.race([siec, new Promise((r) => { setTimeout(r, CZEKAJ); })]);
+      return odp || (await zPamieci()) || siec;
+    } catch {
+      return (await zPamieci()) || Response.error();
+    }
+  })());
+});

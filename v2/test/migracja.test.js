@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { przyklad } from './przyklad.js';
-import { dolaczWydatki, przeniesStare } from '../js/silnik/migracja.js';
+import { dolaczStare, dolaczWydatki, przeniesStare } from '../js/silnik/migracja.js';
 import { eksportuj, wczytajPlik } from '../js/silnik/import.js';
 import { wczytaj, zapiszDane, zapiszStan } from '../js/magazyn.js';
 import { wynikDnia } from '../js/silnik/zadania.js';
@@ -52,6 +52,14 @@ test('pierwsze otwarcie czyta stary klucz i go nie rusza', () => {
   assert.deepEqual(wczytaj(m).stan, stan);
 });
 
+test('zapis bez nowych pól dostaje domyślne', () => {
+  const s = przeniesStare(stary(), '2030-01-07');
+  delete s.sloik;
+  delete s.szczyty;
+  const z = wczytaj(magazyn({ 'mojplan-v2': JSON.stringify(s) })).stan;
+  assert.deepEqual([z.sloik, z.szczyty, z.pieniadze.wpisy.length], [[], {}, 2]);
+});
+
 test('pusta albo uszkodzona pamięć nie wywraca aplikacji', () => {
   assert.deepEqual(wczytaj(magazyn(), new Date(2030, 0, 7)).stan.dni, {});
   assert.deepEqual(wczytaj(magazyn({ 'mojplan-v1': '{zepsute' }), new Date(2030, 0, 7)).stan.dni, {});
@@ -64,4 +72,21 @@ test('rozpoznaje plik z danymi, kopię nową i starą', () => {
   assert.equal(wczytajPlik(JSON.stringify(stary()), '2030-01-07').rodzaj, 'stara-kopia');
   assert.equal(wczytajPlik('nic', '2030-01-07').rodzaj, 'blad');
   assert.equal(wczytajPlik('{"a":1}', '2030-01-07').rodzaj, 'blad');
+});
+
+test('stara kopia dokłada wpisy i nie rusza nowych', () => {
+  const s = przeniesStare(null, '2030-01-07');
+  s.dni['2029-12-30'] = { zrobione: { sen: false }, wpisy: { waga: 70, sen: null } };
+  s.dni['2030-01-07'] = { zrobione: { oczy: true } };
+  assert.equal(dolaczStare(s, przeniesStare(stary(), '2030-01-07')), 1);
+  dolaczStare(s, przeniesStare(stary(), '2030-01-07'));
+  assert.deepEqual(s.dni['2029-12-30'].wpisy, { waga: 70, sen: 7.5 });
+  assert.deepEqual([s.dni['2029-12-30'].zrobione.sen, s.dni['2029-12-30'].zrobione.oczy], [false, true]);
+  assert.deepEqual([s.dni['2030-01-07'].zrobione.oczy, s.pieniadze.wpisy.length, s.pieniadze.start], [true, 2, 100]);
+});
+
+test('nieczytelny zapis odkładamy na bok', () => {
+  const m = magazyn({ 'mojplan-v2': '{zepsute' });
+  wczytaj(m);
+  assert.equal(m.getItem('mojplan-v2-uszkodzony'), '{zepsute');
 });

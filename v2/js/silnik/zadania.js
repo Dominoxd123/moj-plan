@@ -13,12 +13,13 @@ export const OBSZARY = [
 const KOLEJNOSC_ODBLOKOWANIA = ['cialo', 'wyglad', 'rozwoj', 'glowa'];
 const PIERWSZE = [['wieczor', 'wyglad'], ['sen', 'cialo'], ['blokNauki', 'rozwoj']];
 const ZALICZONE_Z_TRZECH = 2;
+const METRY_MINIMUM = 50;
 
 const BLOK_OBSZAR = {
   'b-trad': 'rozwoj', 'b-robot': 'rozwoj', 'b-matma': 'rozwoj', 'b-ang': 'rozwoj',
   'b-mob': 'cialo', 'b-czyt': 'glowa', 'b-mowa': 'glowa', 'b-spok': 'glowa', 'b-wyg': 'wyglad',
 };
-// Ile bloków w przerwie wypełnia część robota.
+// Ile bloków w przerwie wypełnia obszar.
 const BLOKI_NA_CZESC = { rozwoj: 2, glowa: 1 };
 
 const zaliczonyWstep = (dzien) => PIERWSZE.filter(([id]) => dzien?.zrobione?.[id]).length >= ZALICZONE_Z_TRZECH;
@@ -106,7 +107,7 @@ export function zadaniaDnia(dane, stan, k) {
   return wynik(widoczne);
 }
 
-// Procent dnia, cztery części robota i to, czy dzień trzyma serię.
+// Procent dnia, cztery obszary, metry na szlaku i to, czy dzień trzyma serię.
 export function wynikDnia(dane, stan, k) {
   const d = zadaniaDnia(dane, stan, k);
   const stale = d.zadania.filter((z) => !z.blok), bloki = d.zadania.filter((z) => z.blok);
@@ -126,11 +127,10 @@ export function wynikDnia(dane, stan, k) {
   const min = stale.filter((z) => z.minimum);
   const minimum = zamrozony?.minimum
     ?? (d.faza.pierwszeDni ? ile(stale) >= ZALICZONE_Z_TRZECH : min.length > 0 && ile(min) === min.length);
-  const srubki = procent > 80 && !d.tylkoMinimum ? 2 : minimum ? 1 : 0;
-  const widoczne = Object.values(czesci).filter((c) => c != null);
+  // Metry to procent dnia, a minimum daje co najmniej 50. Zapisanych metrów się nie traci.
+  const metry = Math.max(procent, minimum ? METRY_MINIMUM : 0, dzienZeStanu(stan, k).metry || 0);
   return {
-    ...d, procent, czesci, minimum, srubki, razem, ileZrobione: zrobione,
-    zaliczony: srubki > 0,
-    obudzony: widoczne.length > 0 && widoczne.every((c) => c === 1),
+    ...d, procent, czesci, minimum, metry, razem, ileZrobione: zrobione,
+    zaliczony: minimum || procent > 80,
   };
 }

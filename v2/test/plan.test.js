@@ -86,7 +86,10 @@ test('rutyna wieczorna zależy od dnia i treningu', () => {
 
 test('import wykrywa braki i zły plan', () => {
   assert.deepEqual(sprawdzDane(dane), []);
-  assert.ok(sprawdzDane({}).length > 5);
+  assert.match(sprawdzDane({})[0], /To nie jest plik z planem/);
+  const brak = przyklad();
+  delete brak.bloki;
+  assert.deepEqual(sprawdzDane(brak), ['Brakuje części: bloki']);
   const zly = przyklad();
   zly.posilki.zupa.skladniki[0].produkt = 'Nic';
   assert.match(sprawdzDane(zly)[0], /Nic/);

@@ -70,6 +70,6 @@ export const przyklad = () => ({
   ],
   minimumDnia: ['Sen o czasie', 'Jedzenie według planu', 'Oczy', 'Zęby'],
   pierwszeDni: { rzeczy: ['Rutyna wieczorna', 'Łóżko o czasie', 'Jeden blok nauki'] },
-  cukierki: { koniec: '2030-01-01T12:00', zasady: ['x'] },
+  cukierki: { koniec: '2030-01-01T12:00', zasady: ['Przycisk: 5 minut odliczania, woda, spacer.', 'Pomoc: zadzwoń do kogoś.'] },
   pieniadze: { wydane: [{ data: '2030-01-05', co: 'Piłka', kwota: 19.99, kategoria: 'Inne' }, { data: '2030-01-05', co: 'Kubek', kwota: 8, kategoria: 'Inne' }] },
 });

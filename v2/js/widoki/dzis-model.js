@@ -1,9 +1,11 @@
-// Wszystko, co ekran Dziś ma do pokazania, bez HTML. Z tego korzystają oba kierunki wyglądu.
-import { DNI_KROTKIE, dzienTygodnia, dodajDni, ileCzasu, kluczDnia, minutaDnia, naGodzine, opisDaty, tydzien, zKlucza } from '../silnik/daty.js';
+// Wszystko, co ekran Dziś ma do pokazania, bez HTML.
+import { DNI_KROTKIE, ileCzasu, kluczDnia, minutaDnia, naGodzine, opisDaty, tydzien, zKlucza } from '../silnik/daty.js';
 import { odmiana } from '../silnik/liczby.js';
 import { terazINastepne } from '../silnik/plan.js';
 import { OBSZARY, idZBloku, wynikDnia } from '../silnik/zadania.js';
-import { licznikDni, licznikZDanych, moduly, nazwaLicznika, seria, srubki } from '../silnik/postep.js';
+import { droga, licznikDni, licznikZDanych, metry, nazwaLicznika, seria, wczorajDoUzupelnienia } from '../silnik/postep.js';
+import { propozycje } from '../silnik/sloik.js';
+import { poraZamkniecia } from '../silnik/zamykanie.js';
 import { rutynaRano, rutynaWieczor } from '../silnik/rutyny.js';
 import { dzienZeStanu } from '../silnik/stan.js';
 
@@ -44,7 +46,7 @@ export function modelDzis({ dane, stan, teraz, klucz }) {
     };
   });
   const t = terazINastepne(os, minuta);
-  const ileSrubek = srubki(dane, stan);
+  const pora = poraZamkniecia(dane);
   const licznik = licznikZDanych(dane);
   const stale = w.zadania.filter((z) => !z.blok), bloki = w.zadania.filter((z) => z.blok);
 
@@ -52,7 +54,10 @@ export function modelDzis({ dane, stan, teraz, klucz }) {
     klucz, dzis, czyDzis: klucz === dzis, minuta, godzina: naGodzine(minutaDnia(teraz)),
     powitanie: powitanie(teraz.getHours()), imie: dane.profil?.imie || '',
     data: opisDaty(klucz), uwaga: w.plan.uwaga, rodzaj: w.plan.rodzaj,
-    procent: w.procent, ileZrobione: w.ileZrobione, razem: w.razem, czesci: w.czesci, obudzony: w.obudzony, zaliczony: w.zaliczony,
+    procent: w.procent, ileZrobione: w.ileZrobione, razem: w.razem, czesci: w.czesci, zaliczony: w.zaliczony, metryDnia: w.metry,
+    przyszly: klucz > dzis, zamkniety: !!dzien.zamkniety, pora: naGodzine(pora),
+    poraZamykac: klucz === dzis && !dzien.zamkniety && minutaDnia(teraz) >= pora - 110,
+    wczoraj: klucz === dzis ? wczorajDoUzupelnienia(stan, teraz) : null,
     pierwszeDni: w.faza.pierwszeDni, zaliczoneWstep: w.faza.zaliczone,
     tylkoMinimum: w.tylkoMinimum, wymuszoneMinimum: w.plan.tylkoMinimum,
     obszary: OBSZARY.map((o) => {
@@ -68,7 +73,8 @@ export function modelDzis({ dane, stan, teraz, klucz }) {
     rano: rutynaRano(dane, klucz), wieczor: rutynaWieczor(dane, klucz, dzien),
     wpisy: dzien.wpisy || {},
     seria: seria(dane, stan, teraz),
-    srubki: ileSrubek, moduly: moduly(ileSrubek),
+    droga: droga(metry(dane, stan)),
+    sloik: stan.sloik, propozycje: propozycje(dane, stan, teraz),
     licznik: licznik && { nazwa: nazwaLicznika(dane), ...licznikDni(licznik.koniec, stan.potkniecia || [], teraz) },
     tydzien: tydzien(klucz).map((k) => {
       const d = stan.dni[k] ? wynikDnia(dane, stan, k) : null;
@@ -86,25 +92,6 @@ export const opisZmiany = (z) => {
   };
 };
 
-export const tekstSrubek = (n) => `${n} ${odmiana(n, 'śrubka', 'śrubki', 'śrubek')}`;
 export const tekstDni = (n) => `${n} ${odmiana(n, 'dzień', 'dni', 'dni')}`;
 
-// Zmyślone odhaczenia do obejrzenia wyglądu. Nie trafiają do pamięci aplikacji.
-export function przykladoweWpisy(dane, stan, klucz, minuta, { wstep = false, calyDzien = false } = {}) {
-  const ile = wstep ? 3 : 9;
-  stan.start = dodajDni(klucz, -ile);
-  stan.ustawienia.pominPierwszeDni = !wstep;
-  const los = (k, i) => ((k.split('-').reduce((a, x) => a * 31 + +x, 7) + i * 7919) % 97) / 97;
-  for (let d = -ile; d <= 0; d++) {
-    const k = dodajDni(klucz, d);
-    stan.dni[k] = { zrobione: {} };
-    const w = wynikDnia(dane, stan, k);
-    w.zadania.forEach((z, i) => {
-      if (d < 0) { if (z.minimum || los(k, i) < (wstep ? 0.8 : 0.72)) stan.dni[k].zrobione[z.id] = true; return; }
-      const b = w.plan.os.find((x) => zadanieBloku(x, w.zadania)?.id === z.id);
-      if (calyDzien || (b && b.do <= minuta)) stan.dni[k].zrobione[z.id] = true;
-    });
-  }
-  return stan;
-}
-export { dzienTygodnia, ileCzasu };
+export { ileCzasu };

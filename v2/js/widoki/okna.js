@@ -1,0 +1,69 @@
+// Okna nad ekranem Dziś. Każde to sam HTML, a stuknięcia obsługuje aplikacja.js.
+import { esc, ikona, wiersz } from './wspolne.js';
+import { ileCzasu, opisZmiany, podziel, tekstDni } from './dzis-model.js';
+import { naGodzine, opisDaty, zKlucza, MIESIACE } from '../silnik/daty.js';
+import { odmiana } from '../silnik/liczby.js';
+import { opoznij } from '../silnik/opoznienia.js';
+
+const zamknijKrzyzyk = `<button class="okragly" type="button" data-akcja="schowaj" aria-label="Zamknij okno">${ikona('zamknij')}</button>`;
+const naglowek = (tytul, podpis = '') => `<header><div><h2>${tytul}</h2>${podpis ? `<p class="podpis">${podpis}</p>` : ''}</div>${zamknijKrzyzyk}</header>`;
+export const krotkaData = (k) => { const d = zKlucza(k); return `${d.getDate()} ${MIESIACE[d.getMonth()]}`; };
+
+export function oknoOpoznienia({ os, minuta, ile }) {
+  const po = ile && opoznij(os, { teraz: minuta, ile }), przed = po?.przed;
+  return `${naglowek('Ile masz opóźnienia?')}
+    <div class="wybor">${[15, 30, 60].map((n) => `<button type="button" data-akcja="ile" data-v="${n}" aria-pressed="${ile === n}">${n} min</button>`).join('')}</div>
+    ${!po ? '<p>Najpierw zobaczysz, co się zmieni. Szkoła, treningi w klubie, dojazdy i sen zostają na swoim miejscu.</p>'
+    : `${po.zmiany.length ? `<ul class="zmiany">${po.zmiany.map(opisZmiany).map((z) => `<li class="${z.jest === 'wypada' || z.jest === 'znika' ? 'znika' : ''}"><span>${esc(z.co)}${z.dopisek ? `<small>${esc(z.dopisek)}</small>` : ''}</span><span><s>${z.bylo}</s><b>${z.jest}</b></span></li>`).join('')}</ul>` : ''}
+      ${po.brakuje ? `<p class="brak">${przed ? `Przed „${esc(podziel(przed.co)[0])}” (${naGodzine(przed.od)}) brakuje ${ileCzasu(po.brakuje)}. Nie ma już z czego zabrać.` : `Do końca dnia brakuje ${ileCzasu(po.brakuje)}. Sen zostaje bez zmian.`}</p>` : ''}
+      ${!po.zmiany.length && !po.brakuje ? '<p>Plan na dziś już się skończył. Nic nie trzeba przesuwać.</p>' : ''}`}
+    <div class="stopka"><button class="przycisk cichy" type="button" data-akcja="schowaj">Zostaw, jak jest</button>${po?.zmiany.length ? '<button class="przycisk glowny" type="button" data-akcja="przesun">Przesuń plan</button>' : ''}</div>`;
+}
+
+export function oknoZamykania({ klucz, dzis, zadania, proba, tekst, wstep }) {
+  const stale = zadania.filter((z) => !z.blok), bloki = zadania.filter((z) => z.blok);
+  const rzad = (z) => wiersz(z, '', { akcja: 'popraw' });
+  return `${naglowek(klucz === dzis ? 'Zamknij dzień' : 'Uzupełnij dzień', `${opisDaty(klucz)}. ${wstep ? 'Zaznacz, co się udało.' : 'Tak zgaduję z planu. Popraw, co się nie zgadza.'}`)}
+    <div class="lista-zamykania ${stale.length > 6 ? 'dwie' : ''}">${stale.map(rzad).join('')}</div>
+    ${bloki.length ? `<h3>Bloki</h3><div class="lista-zamykania dwie">${bloki.map(rzad).join('')}</div>` : ''}
+    <label class="pole dziennik"><span>Co dziś było trudne, a i tak to zrobiłeś? Możesz pominąć.</span><input id="w-trudne" type="text" maxlength="160" autocomplete="off" value="${esc(tekst)}" placeholder="Jedno zdanie do słoika"></label>
+    <div class="stopka"><p class="przymiarka"><b>${proba.procent}%</b><small>+${proba.metry} m${proba.zaliczony ? ', seria zostaje' : ''}</small></p><button class="przycisk glowny" type="button" data-akcja="zatwierdz">Zamknij dzień</button></div>`;
+}
+
+export function oknoWyniku({ wynik, droga, seria, propozycje, klucz }) {
+  const p = propozycje[0];
+  return `<div class="obrazek" data-gora></div>
+    <div class="podsumowanie"><h2>+${wynik.metry} m</h2>
+    <p>${wynik.procent === 100 ? 'Pełny dzień. Flaga stoi na szczycie.' : wynik.minimum && wynik.procent < 50 ? 'Minimum zrobione. Ciężki dzień też liczy się na szlaku.' : `${opisDaty(klucz).replace(/^./, (l) => l.toUpperCase())}: ${wynik.procent}% planu.`}</p>
+    <dl class="fakty-wyniku"><div><dt>Razem</dt><dd>${droga.metry} m</dd></div><div><dt>${droga.cel ? `Cel: ${droga.cel.nazwa}` : 'Szczyty'}</dt><dd>${droga.cel ? `jeszcze ${droga.brakuje} m` : 'wszystkie'}</dd></div><div><dt>Seria</dt><dd>${tekstDni(seria)}</dd></div></dl>
+    ${p ? `<div class="propozycja"><p><small>Wrzucić do słoika?</small>${esc(p.tekst)}</p><span><button class="przycisk" type="button" data-akcja="fakt" data-id="${p.fakt}">Wrzuć</button><button class="przycisk cichy" type="button" data-akcja="pomin" data-id="${p.fakt}">Pomiń</button></span></div>` : ''}</div>
+    <div class="stopka"><button class="przycisk glowny" type="button" data-akcja="schowaj">Gotowe</button></div>`;
+}
+
+export const oknoSzczytu = ({ szczyt, data, dni, nastepny, wSloiku }) => `<div class="obrazek duzy" data-gora></div>
+  <div class="podsumowanie szczytowe"><p class="podpis">Szczyt zdobyty</p><h2>${szczyt.nazwa}</h2><p class="wysokosc">${szczyt.metry} m</p>
+  <p>${krotkaData(data)}, po ${dni} ${odmiana(dni, 'dniu', 'dniach', 'dniach')} drogi.</p>${nastepny ? `<p class="podpis">Następny: ${nastepny.nazwa}, ${nastepny.metry} m</p>` : '<p class="podpis">To był najwyższy szczyt.</p>'}</div>
+  <div class="stopka">${wSloiku ? '' : `<button class="przycisk" type="button" data-akcja="fakt" data-id="szczyt-${szczyt.id}">Wrzuć do słoika</button>`}<button class="przycisk glowny" type="button" data-akcja="schowaj">Idę dalej</button></div>`;
+
+export const oknoCiezko = ({ wygrana, ile, ratunek }) => `${naglowek('Jest ciężko')}
+  ${wygrana ? `<figure class="wygrana"><figcaption>To już zrobiłeś</figcaption><blockquote>${esc(wygrana.tekst)}</blockquote><small>${krotkaData(wygrana.data)}</small></figure>` : '<p>Słoik jest jeszcze pusty. Przeczekaj te pięć minut, a będzie co do niego wrzucić.</p>'}
+  <div class="odliczanie"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/><circle class="pelne" cx="60" cy="60" r="54" pathLength="100" stroke-dasharray="100 100" transform="rotate(-90 60 60)"/></svg><b role="timer">5:00</b></div>
+  <p class="po-czasie" role="status">Poczekaj tylko pięć minut.</p>
+  ${ratunek.kroki.length ? `<ul class="ratunek">${ratunek.kroki.map((k) => `<li>${esc(k)}</li>`).join('')}</ul>` : ''}
+  ${ratunek.pomoc ? `<p class="podpis">${esc(ratunek.pomoc)}</p>` : ''}
+  <div class="stopka">${ile > 1 ? '<button class="przycisk cichy" type="button" data-akcja="inna">Inna wygrana</button>' : ''}<button class="przycisk glowny" type="button" data-akcja="schowaj">Już lepiej</button></div>`;
+
+export const oknoSloika = ({ sloik }) => `${naglowek('Słoik', `${sloik.length} ${odmiana(sloik.length, 'wygrana', 'wygrane', 'wygranych')}`)}
+  <ul class="wygrane">${[...sloik].reverse().map((w) => `<li><span>${esc(w.tekst)}<small>${krotkaData(w.data)}</small></span><button class="okragly" type="button" data-akcja="wyjmij" data-id="${w.id}" aria-label="Wyjmij ze słoika: ${esc(w.tekst)}">${ikona('zamknij')}</button></li>`).join('')}</ul>`;
+
+const MOTYWY = [['systemowy', 'Jak w systemie'], ['jasny', 'Jasny'], ['ciemny', 'Ciemny']];
+export const oknoUstawien = ({ motyw, wstep, pora, komunikat }) => `${naglowek('Ustawienia')}
+  <section><h3>Wygląd</h3><div class="wybor maly">${MOTYWY.map(([id, n]) => `<button type="button" data-akcja="motyw" data-v="${id}" aria-pressed="${motyw === id}">${n}</button>`).join('')}</div></section>
+  <section><button class="minimum" type="button" data-akcja="wstep" aria-pressed="${wstep}"><span><b>Pierwsze 7 dni z trzema rzeczami</b><small>Wyłącz, jeśli chcesz od razu cały plan.</small></span><i></i></button></section>
+  <section><h3>Przypomnienie</h3><p>Ustaw w telefonie zwykły budzik na ${pora} i nazwij go „Zamknij dzień”.</p></section>
+  <section><h3>Twoje dane</h3><p class="podpis">Wpisy są tylko na tym urządzeniu. Co jakiś czas zapisz kopię.</p>
+    <div class="przyciski"><button class="przycisk" type="button" data-akcja="kopia">Zapisz kopię</button><label class="przycisk">Wgraj plan albo kopię<input class="plik" type="file" accept="application/json,.json"></label></div>
+    <p class="blad" role="alert">${esc(komunikat)}</p></section>`;
+
+export const oknoPytania = ({ tytul, tekst, tak }) => `${naglowek(tytul)}<p>${tekst}</p>
+  <div class="stopka"><button class="przycisk cichy" type="button" data-akcja="schowaj">Zostaw, jak jest</button><button class="przycisk glowny" type="button" data-akcja="tak">${tak}</button></div>`;

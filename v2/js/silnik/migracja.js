@@ -63,3 +63,22 @@ export function dolaczWydatki(stan, dane) {
   });
   return wynik;
 }
+
+// Dokłada wpisy ze starej kopii. To, co już jest w nowej wersji, ma pierwszeństwo.
+export function dolaczStare(stan, stary) {
+  let dni = 0;
+  for (const [k, d] of Object.entries(stary.dni)) {
+    const jest = stan.dni[k];
+    if (!jest) { stan.dni[k] = d; dni++; continue; }
+    const wpisy = Object.fromEntries(Object.entries(jest.wpisy || {}).filter(([, v]) => v != null));
+    if (d.wpisy || jest.wpisy) jest.wpisy = { ...d.wpisy, ...wpisy };
+    for (const [id, v] of Object.entries(d.zrobione)) jest.zrobione[id] ??= v;
+  }
+  const znane = new Set(stan.pieniadze.wpisy.map((w) => w.id));
+  stan.pieniadze.wpisy.push(...stary.pieniadze.wpisy.filter((w) => !znane.has(w.id)));
+  stan.pieniadze.start ??= stary.pieniadze.start;
+  stan.pieniadze.budzety ??= stary.pieniadze.budzety;
+  if (!Object.keys(stan.zakupy.kupione).length) stan.zakupy = stary.zakupy;
+  stan.stare = stary.stare;
+  return dni;
+}

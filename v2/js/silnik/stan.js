@@ -3,14 +3,22 @@ import { parsujLiczbe } from './liczby.js';
 export const pustyStan = (start) => ({
   wersja: 2,
   start,
-  ustawienia: { pominPierwszeDni: false },
+  ustawienia: { pominPierwszeDni: false, motyw: 'systemowy' },
   dni: {},
-  srubkiMax: 0,
+  szczyty: {},
+  sloik: [],
+  sloikPominiete: [],
   potkniecia: [],
   zakupy: { kupione: {}, ilosci: {}, ceny: {} },
   pieniadze: { start: null, budzety: null, wpisy: [] },
   stare: null,
 });
+
+// Starszy zapis albo kopia może nie mieć nowych pól.
+export function uzupelnijStan(stan) {
+  const pusty = pustyStan(stan.start);
+  return { ...pusty, ...stan, ustawienia: { ...pusty.ustawienia, ...stan.ustawienia } };
+}
 
 export const dzienZeStanu = (stan, k) => stan.dni[k] || {};
 export const dzienDoZmiany = (stan, k) => (stan.dni[k] ||= { zrobione: {} });
@@ -23,6 +31,8 @@ export function przelacz(stan, k, id) {
   d.zrobione ||= {};
   const nowe = !d.zrobione[id];
   for (const x of [id, ...(POCIAGA[id] || [])]) d.zrobione[x] = nowe;
+  // Poprawka po zamknięciu liczy wynik od nowa.
+  delete d.wynik;
   return nowe;
 }
 
