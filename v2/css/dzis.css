@@ -172,7 +172,7 @@
   /* Boki lekko przyciemnione, żeby tekst był czytelny także o świcie */
   .cien { position: absolute; inset: 0; background: linear-gradient(90deg, rgb(15 29 61 / .86), rgb(15 29 61 / .7) 20%, transparent 36%, transparent 64%, rgb(15 29 61 / .7) 80%, rgb(15 29 61 / .86)); }
   .powitanie { grid-column: 1; padding-right: 0; }
-  .b h1 { font-size: 38px; }
+  .b h1 { font-size: clamp(26px, 2.65vw, 38px); }
   .powitanie > p { font-size: 17px; margin-top: 4px; }
   .chwila { grid-column: 1; grid-row: 2; margin-top: 30px; }
   .chwila h2 { font-size: 30px; }
@@ -184,10 +184,10 @@
   .paski li { grid-template-columns: 74px 1fr 58px; align-items: center; font-size: 16px; }
   .paski .pasek { grid-column: 2; grid-row: 1; }
   .paski b { grid-column: 3; text-align: right; color: #cdd6e8; }
-  .pod-gora { display: flex; align-items: center; justify-content: space-between; gap: 32px; padding: 8px 40px; }
-  .metry { justify-content: start; gap: 40px; font-size: 16px; }
-  .fakty { gap: 40px; }
-  .fakty dl { gap: 40px; }
+  .pod-gora { display: flex; align-items: center; justify-content: space-between; gap: clamp(16px, 2.6vw, 32px); padding: 8px 40px; }
+  .metry { justify-content: start; gap: 2px clamp(16px, 2.6vw, 40px); font-size: 16px; }
+  .fakty, .fakty dl { gap: clamp(16px, 2.6vw, 40px); }
+  .fakty { white-space: nowrap; }
   .fakty dl div { display: flex; align-items: baseline; gap: 10px; }
   .fakty dt { font-size: 15px; }
   .tresc { padding: 18px 28px 32px; gap: 18px; grid-template-columns: minmax(0, 1fr); max-width: 1500px; }

@@ -1,5 +1,5 @@
 // Najpierw sieć, potem pamięć. WERSJA to skrót z treści plików, a test pilnuje, żeby się zgadzał.
-const WERSJA = '853cc0574c';
+const WERSJA = '0fbe836d3d';
 const PAMIEC = `mojplan2-${WERSJA}`;
 const PLIKI = [
   './',
