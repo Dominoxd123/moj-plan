@@ -1,5 +1,5 @@
 // Zakładka Jedzenie: posiłki dnia, mikroskładniki, kuchnia i lista zakupów.
-import { esc, ikona, nawigacja, pasekTygodnia } from './wspolne.js';
+import { esc, ikona, nawigacja, pasek, pasekTygodnia, segment } from './wspolne.js';
 import { odmiana, pokazLiczbe } from '../silnik/liczby.js';
 
 export const STANY = { 'za malo': 'za mało', 'za duzo': 'za dużo', prawie: 'prawie', dobrze: 'dobrze' };
@@ -9,8 +9,6 @@ export const ile = (n) => pokazLiczbe(n, n < 10 ? 1 : 0);
 export const zl = (n) => `${n.toFixed(2).replace('.', ',')} zł`;
 const produktow = (n) => `${n} ${odmiana(n, 'produkt', 'produkty', 'produktów')}`;
 
-const segment = (akcja, opis, lista, wybrane, klasa = '') => `<div class="segment ${klasa}" role="group" aria-label="${opis}">${lista.map(([id, n]) => `<button data-akcja="${akcja}" data-v="${id}" aria-pressed="${id === wybrane}">${n}</button>`).join('')}</div>`;
-const pasek = (p) => `<span class="pasek"><i style="width:${Math.max(0, Math.min(100, Math.round(p)))}%"></i></span>`;
 
 const naglowek = (m) => {
   const przelacznik = segment('widokJedzenia', 'Widok', [['posilki', 'Posiłki'], ['zakupy', 'Zakupy']], m.zakladka, 'na-scenie');
@@ -83,5 +81,5 @@ const zakupy = (m) => `<div class="tresc"><div class="pasek-zakupow">${segment('
   <div class="kolumny zakupy">${m.zakupy.listy.map((l) => listaZakupow(m, l)).join('')}</div></div>`;
 
 export const ekranJedzenie = (m, tydzien, otwarte) => `${nawigacja('jedzenie')}
-<main class="b jedzenie">${naglowek(m)}${m.zakladka === 'zakupy' ? zakupy(m) : `<div class="tresc"><section class="tydzien-pole">${pasekTygodnia({ tydzien })}</section>
+<main class="b zakladka jedzenie">${naglowek(m)}${m.zakladka === 'zakupy' ? zakupy(m) : `<div class="tresc"><section class="tydzien-pole">${pasekTygodnia({ tydzien })}</section>
   <div class="kolumny"><div>${posilki(m, otwarte)}${kuchnia(m, otwarte)}${skrotZakupow(m)}</div><div>${mikro(m)}</div></div></div>`}</main>`;

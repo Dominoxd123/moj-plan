@@ -2,6 +2,9 @@
 import { kluczDnia, opisDaty } from './daty.js';
 import { SZCZYTY, licznikDni, licznikZDanych, nazwaLicznika, rekordSerii, seria } from './postep.js';
 import { wynikDnia } from './zadania.js';
+import { rekordy } from './cwiczenia.js';
+import { sciezki } from './cele.js';
+import { pokazLiczbe } from './liczby.js';
 
 const PROGI_LICZNIKA = [30, 14, 7, 3];
 const PROGI_SERII = [100, 75, 50, 30, 20, 10, 5];
@@ -39,6 +42,12 @@ export function propozycje(dane, stan, teraz) {
   if (progS && s === rekordSerii(dane, stan)) lista.push({ fakt: `seria-${progS}`, tekst: `Rekord: ${progS} dni z rzędu`, data: dzis });
   const pelny = Object.keys(stan.dni).sort().find((k) => stan.dni[k].zamkniety && wynikDnia(dane, stan, k).procent === 100);
   if (pelny) lista.push({ fakt: 'pelny-dzien', tekst: `Pierwszy pełny dzień: ${opisDaty(pelny)}`, data: pelny });
+  for (const r of rekordy(dane, stan)) {
+    if (r.najlepszy?.data && r.poprawa) lista.push({ fakt: `rekord-${r.nazwa}-${r.najlepszy.wartosc}`, tekst: `Rekord, ${r.nazwa.replace(/\s*max$/i, '')}: ${pokazLiczbe(r.najlepszy.wartosc, r.miejsca)} ${r.jednostka}`, data: r.najlepszy.data });
+  }
+  for (const s of sciezki(dane, stan)) {
+    for (const e of s.etapy) if (e.zrobione) lista.push({ fakt: `etap-${s.id}-${e.nazwa}`, tekst: s.id === 'ksiazki' ? `Książka przeczytana: ${e.nazwa}` : `Etap ukończony: ${e.nazwa}`, data: e.zrobione });
+  }
   return lista.filter((p) => !stan.sloikPominiete.includes(p.fakt) && !stan.sloik.some((w) => w.fakt === p.fakt));
 }
 

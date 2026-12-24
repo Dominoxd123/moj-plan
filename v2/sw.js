@@ -1,11 +1,13 @@
 // Najpierw sieć, potem pamięć. WERSJA to skrót z treści plików, a test pilnuje, żeby się zgadzał.
-const WERSJA = 'bd8ea97947';
+const WERSJA = '4b45de13c9';
 const PAMIEC = `mojplan2-${WERSJA}`;
 const PLIKI = [
   './',
   './css/baza.css',
   './css/dzis.css',
   './css/jedzenie.css',
+  './css/kasa.css',
+  './css/wyglad.css',
   './czcionki/czcionki.css',
   './czcionki/instrument-latin-ext.woff2',
   './czcionki/instrument-latin.woff2',
@@ -17,9 +19,13 @@ const PLIKI = [
   './index.html',
   './js/aplikacja.js',
   './js/magazyn.js',
+  './js/silnik/cele.js',
+  './js/silnik/cwiczenia.js',
   './js/silnik/daty.js',
   './js/silnik/import.js',
   './js/silnik/jedzenie.js',
+  './js/silnik/kasa.js',
+  './js/silnik/kosmetyki.js',
   './js/silnik/liczby.js',
   './js/silnik/migracja.js',
   './js/silnik/nauka.js',
@@ -27,6 +33,7 @@ const PLIKI = [
   './js/silnik/plan.js',
   './js/silnik/postep.js',
   './js/silnik/rutyny.js',
+  './js/silnik/skora.js',
   './js/silnik/sloik.js',
   './js/silnik/stan.js',
   './js/silnik/trening.js',
@@ -38,8 +45,13 @@ const PLIKI = [
   './js/widoki/gora.js',
   './js/widoki/jedzenie-model.js',
   './js/widoki/jedzenie.js',
+  './js/widoki/kasa-model.js',
+  './js/widoki/kasa.js',
   './js/widoki/okna.js',
   './js/widoki/wspolne.js',
+  './js/widoki/wyglad-model.js',
+  './js/widoki/wyglad.js',
+  './js/zdjecia.js',
   './manifest.json',
 ];
 const CZEKAJ = 3500;

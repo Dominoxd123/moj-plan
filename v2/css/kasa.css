@@ -1,0 +1,52 @@
+/* Zakładka Pieniądze i cele */
+.kasa .segment.na-scenie button { padding: 0 6px; }
+.nowy-wpis { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.kwota-duza input { font: 400 34px/1 var(--tytul); min-height: 64px; font-variant-numeric: lining-nums; }
+.kwota-duza .wejscie i { font-size: 20px; }
+.nowy-wpis .kafle { margin-top: 0; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); }
+.nowy-wpis .kafle button { min-height: 66px; gap: 2px; }
+.nowy-wpis .kafle span { font-weight: 500; }
+
+.budzety ul { margin-top: 10px; }
+.budzety li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; padding: 11px 0; border-top: 1px solid var(--linia); }
+.budzety li:first-child { border-top: 0; }
+.budzety li b { font-weight: 500; font-variant-numeric: tabular-nums; }
+.budzety li .pasek { grid-column: 1 / -1; }
+.budzety li small { font-weight: 400; }
+.budzety .ponad b { color: var(--mosiadz-tekst); }
+.budzety > .podpis { padding-top: 10px; }
+.budzet-pole { display: grid; grid-template-columns: minmax(0, 1fr) 130px; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--linia); }
+.budzet-pole input { width: 100%; min-width: 0; min-height: 46px; padding: 0 6px 0 12px; border: 0; background: none; font-size: 17px; text-align: right; }
+
+.termin .zarobek { color: var(--zielony); }
+.polowanie .wiersz { min-height: 52px; }
+.polowanie > .podpis { padding-top: 10px; border-top: 1px solid var(--linia); }
+
+.makro.cztery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; }
+.sciezka .tytul { flex-wrap: nowrap; align-items: baseline; margin-bottom: 10px; }
+.sciezka .tytul small { flex: none; font-size: 14.5px; }
+.sciezka > .podpis { margin-top: 10px; }
+.sciezka ol { margin: 6px 0; }
+.sciezka li + li { border-top: 1px solid var(--linia); }
+.etap { align-items: flex-start; padding: 11px 0; }
+.etap .nazwa { display: grid; gap: 1px; }
+.etap .nazwa b { font-weight: 500; }
+.sciezka .teraz .nazwa b { font-weight: 600; }
+.sciezka .teraz .kratka { border-color: var(--mosiadz); box-shadow: 0 0 0 3px color-mix(in srgb, var(--mosiadz) 28%, transparent); }
+.sciezka > .brak { margin-top: 8px; }
+
+.sprawa { display: flex; align-items: center; border-top: 1px solid var(--linia); }
+.sprawa:first-of-type { border-top: 0; }
+.sprawa .wiersz { flex: 1; min-width: 0; }
+.sprawa .okragly { color: var(--cichy); margin-right: -8px; }
+.sprawy .dorzuc { margin: 12px 0 4px; }
+.kasa .karta > h3 { margin-top: 14px; font-size: 19px; }
+.kasa .zasady { border-top: 0; padding-top: 6px; }
+
+@media (min-width: 1024px) {
+  .plaska .makro.cztery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 28px; }
+  .makro.cztery li { grid-template-columns: minmax(0, 1fr) auto; }
+  .makro.cztery .pasek { grid-column: 1 / -1; }
+  .makro.cztery b { font-size: 16px; }
+  .kasa .kolumny { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

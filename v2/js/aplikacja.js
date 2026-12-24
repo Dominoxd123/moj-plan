@@ -9,7 +9,7 @@ import { SZCZYTY, domknijMinione, droga, metry, seria, zamknijDzien } from './si
 import { poraZamkniecia, przymierz, zgadnij } from './silnik/zamykanie.js';
 import { pomin, propozycje, ratunek, wrzuc, wyjmij, wylosuj } from './silnik/sloik.js';
 import { eksportuj, wczytajPlik } from './silnik/import.js';
-import { dolaczStare } from './silnik/migracja.js';
+import { dolaczStare, dolaczWydatki } from './silnik/migracja.js';
 import { pokazLiczbe } from './silnik/liczby.js';
 import { KLUCZ_STANU, wczytaj, zapiszDane, zapiszStan } from './magazyn.js';
 import { modelDzis } from './widoki/dzis-model.js';
@@ -18,8 +18,19 @@ import { ekranJedzenie, sumaListy } from './widoki/jedzenie.js';
 import { PORY, bezWartosci, coPodniesie, mikroskladniki, posilkiDnia, sumaPosilku, ustawZjedzone, zamienPosilek, zrodlaSkladnika } from './silnik/jedzenie.js';
 import { odznaczListe, poprawZakup, przelaczKupione, zakupy } from './silnik/zakupy.js';
 import { ekranDzis, ekranStartowy, ekranWkrotce } from './widoki/dzis.js';
+import { modelWygladu } from './widoki/wyglad-model.js';
+import { ekranWyglad } from './widoki/wyglad.js';
+import { budzetNaUbrania, modelKasy } from './widoki/kasa-model.js';
+import { ekranKasa } from './widoki/kasa.js';
+import { zlotych } from './widoki/wspolne.js';
+import { dodajWynik, przelaczSerie, rekordy, stanSesji, ustawCiezar, ustawSerie, usunWynik } from './silnik/cwiczenia.js';
+import { oznaczKosmetyk, polka } from './silnik/kosmetyki.js';
+import { odpowiedzOSkorze } from './silnik/skora.js';
+import { ZAROBKI, kasa, kwota, polowanie, ustawBudzet, usunWpisKasy, zapiszWpisKasy } from './silnik/kasa.js';
+import { dodajSprawe, przelaczEtap, przelaczSprawe, usunSprawe } from './silnik/cele.js';
+import { dodajZdjecie, usunZdjecie, wczytajZdjecia } from './zdjecia.js';
 import { nowaGora } from './widoki/gora.js';
-import { INNY, gotowySprawdzian, krotkaData, oknoCiezko, oknoMikro, oknoOpoznienia, oknoPytania, oknoSloika, oknoSprawdzianu, oknoSzczytu, oknoTreningu, oknoUstawien, oknoWyniku, oknoZamiany, oknoZamykania, podgladTreningu } from './widoki/okna.js';
+import { INNY, gotowaKwota, gotowyRekord, gotowySprawdzian, krotkaData, oknoCiezko, oknoKosmetyku, oknoKwoty, oknoMikro, oknoOpoznienia, oknoPytania, oknoRekordu, oknoSloika, oknoSprawdzianu, oknoSzczytu, oknoTreningu, oknoUstawien, oknoWyniku, oknoZamiany, oknoZamykania, podgladTreningu } from './widoki/okna.js';
 
 const korzen = document.getElementById('aplikacja'), okno = document.getElementById('okno'), napis = document.getElementById('komunikat');
 const gora = nowaGora();
@@ -29,6 +40,10 @@ let { dane, stan } = wczytaj(localStorage);
 let ekran = 'dzis', klucz = kluczDnia(zegar()), dzisiaj = klucz, odRazu = true, toast, odliczanie, naTak;
 // Co jest wybrane w zakładce Jedzenie.
 const wJedzeniu = { zakladka: 'posilki', mikro: 'tydzien', lista: null, edycja: false };
+const wWygladzie = { zakladka: 'rutyny', sesja: null, seria: null, lewe: null, prawe: null, strona: 'prawe', suwak: 50 };
+const wKasie = { zakladka: 'pieniadze', typ: 'wydatek', kwota: '', edycja: false, historia: false };
+// Zdjęcia są w osobnej bazie i wczytują się dopiero, gdy ktoś otworzy ich widok.
+let zdjecia = null;
 // Otwarte okno: rodzaj i to, co w nim już ustawiono.
 let o = null;
 
@@ -56,7 +71,12 @@ function rysuj() {
     return null;
   }
   const m = modelDzis({ dane, stan, teraz: zegar(), klucz });
-  if (!['dzis', 'jedzenie'].includes(ekran)) {
+  const zakladka = {
+    jedzenie: () => ekranJedzenie(modelJedzenia({ dane, stan, teraz: zegar(), klucz, widok: wJedzeniu }), m.tydzien, otwarte),
+    wyglad: () => ekranWyglad({ ...modelWygladu({ dane, stan, teraz: zegar(), klucz, widok: wWygladzie, zdjecia }), pasek: m.tydzien }),
+    kasa: () => ekranKasa(modelKasy({ dane, stan, teraz: zegar(), widok: wKasie }), otwarte),
+  }[ekran];
+  if (ekran !== 'dzis' && !zakladka) {
     korzen.innerHTML = ekranWkrotce(ekran);
     korzen.querySelector('[data-gora]').append(gora.svg);
     gora.ustaw(m.procent, true);
@@ -67,8 +87,8 @@ function rysuj() {
   const znacznik = fokus && korzen.contains(fokus) ? (fokus.id ? `#${fokus.id}` : `[data-akcja="${fokus.dataset.akcja}"]${['id', 'k', 'pole', 'v'].filter((a) => fokus.dataset[a]).map((a) => `[data-${a}="${CSS.escape(fokus.dataset[a])}"]`).join('')}`) : null;
   const pisane = korzen.querySelector('#w-sloik')?.value;
   const byly = new Map([...korzen.querySelectorAll('[data-blok]')].map((e) => [e.dataset.blok, e.getBoundingClientRect()]));
-  if (ekran === 'jedzenie') {
-    korzen.innerHTML = ekranJedzenie(modelJedzenia({ dane, stan, teraz: zegar(), klucz, widok: wJedzeniu }), m.tydzien, otwarte);
+  if (zakladka) {
+    korzen.innerHTML = zakladka();
     odRazu = true;
     if (znacznik) korzen.querySelector(znacznik)?.focus({ preventScroll: true });
     return m;
@@ -99,6 +119,9 @@ function rysujOkno() {
     sprawdzian: () => oknoSprawdzianu(o),
     zamiana: () => oknoZamiany(o),
     skladnik: () => oknoMikro(o),
+    kosmetyk: () => oknoKosmetyku(polka(dane, stan).lista.find((k) => k.id === o.id)),
+    rekord: () => oknoRekordu({ ...o, ...rekordy(dane, stan).find((r) => r.nazwa === o.nazwa) }),
+    kwota: () => oknoKwoty(o),
     zamykanie: () => oknoZamykania({ ...o, proba: przymierz(dane, stan, o.klucz, wybrane()) }),
     wynik: () => oknoWyniku({ ...o, droga: droga(metry(dane, stan)), seria: seria(dane, stan, zegar()), propozycje: propozycje(dane, stan, zegar()).filter((p) => !p.fakt.startsWith('szczyt-')) }),
     szczyt: () => oknoSzczytu({ ...stan.szczyty[o.id], szczyt: SZCZYTY.find((s) => s.id === o.id), nastepny: SZCZYTY[SZCZYTY.findIndex((s) => s.id === o.id) + 1], wSloiku: !propozycje(dane, stan, zegar()).some((p) => p.fakt === `szczyt-${o.id}`) }),
@@ -183,6 +206,45 @@ function schowajOkno() {
 }
 okno.addEventListener('close', () => { if (!okno.open) schowajOkno(); });
 
+/* Zdjęcia */
+async function odswiezZdjecia() {
+  try { zdjecia = await wczytajZdjecia(); } catch { zdjecia = []; powiedz('Ta przeglądarka nie pozwala zapisać zdjęć.'); }
+  if (ekran === 'wyglad' && wWygladzie.zakladka === 'zdjecia') rysuj();
+}
+async function noweZdjecie(plik) {
+  if (!plik) return;
+  try { await dodajZdjecie(plik, kluczDnia(zegar())); } catch { powiedz('Nie udało się wczytać tego zdjęcia.'); return; }
+  navigator.storage?.persist?.();
+  Object.assign(wWygladzie, { lewe: null, prawe: null });
+  await odswiezZdjecia();
+  powiedz('Zdjęcie zapisane na tym urządzeniu.');
+}
+// Linia podziału idzie za palcem po zdjęciu albo za suwakiem pod nim.
+function przesunSuwak(figura, procent) {
+  wWygladzie.suwak = Math.round(Math.max(0, Math.min(100, procent)));
+  figura.style.setProperty('--x', `${wWygladzie.suwak}%`);
+  figura.querySelector('[data-suwak-pole]').value = wWygladzie.suwak;
+}
+const zaPalcem = (e, kadr) => { const r = kadr.getBoundingClientRect(); przesunSuwak(kadr.closest('[data-suwak]'), 100 * (e.clientX - r.left) / r.width); };
+document.addEventListener('pointerdown', (e) => {
+  const kadr = e.target.closest?.('[data-suwak] .kadr');
+  if (!kadr) return;
+  kadr.setPointerCapture(e.pointerId);
+  zaPalcem(e, kadr);
+});
+document.addEventListener('pointermove', (e) => {
+  const kadr = e.target.closest?.('[data-suwak] .kadr');
+  if (kadr?.hasPointerCapture(e.pointerId)) zaPalcem(e, kadr);
+});
+
+/* Trening w domu: ostatnio stuknięta seria jest do poprawienia */
+function poprawSerie(wartosc) {
+  const { nazwa, i } = wWygladzie.seria;
+  ustawSerie(dane, stan, klucz, biezacaSesja().id, nazwa, i, wartosc);
+  zapisz();
+}
+const biezacaSesja = () => modelWygladu({ dane, stan, teraz: zegar(), klucz, widok: wWygladzie }).trening.sesja;
+
 /* Pliki */
 async function wgraj(plik) {
   const blad = (t) => { const e = (okno.open ? okno : korzen).querySelector('.blad'); if (e) e.textContent = t; };
@@ -190,7 +252,7 @@ async function wgraj(plik) {
   const w = wczytajPlik(await plik.text(), kluczDnia(zegar()));
   if (w.rodzaj === 'blad') { blad(w.bledy.slice(0, 3).join(' ')); return; }
   const gotowe = (t) => {
-    if (dane) domknijMinione(dane, stan, zegar());
+    if (dane) { domknijMinione(dane, stan, zegar()); dolaczWydatki(stan, dane); }
     if (!zapisz()) return;
     odRazu = true;
     schowajOkno();
@@ -245,12 +307,13 @@ const akcje = {
     const m = zmien();
     if (m.procent === 100 && przed < 100) powiedz('Szczyt dnia. Flaga stoi.');
   },
-  dzien: (b) => { klucz = b.dataset.k; odRazu = true; rysuj(); },
+  dzien: (b) => { klucz = b.dataset.k; odRazu = true; Object.assign(wWygladzie, { sesja: null, seria: null }); rysuj(); },
   minimum: () => { const d = dzienDoZmiany(stan, klucz); d.tylkoMinimum = !d.tylkoMinimum; delete d.wynik; zmien(); },
   skala: (b) => { const { pole, v } = b.dataset; zapiszWpis(stan, klucz, pole, stan.dni[klucz]?.wpisy?.[pole] === +v ? '' : v); zmien(); },
   ekran: (b) => {
     if (b.dataset.id === ekran) { scrollTo({ top: 0, behavior: spokojnie() ? 'auto' : 'smooth' }); return; }
     ekran = b.dataset.id;
+    if (ekran === 'wyglad' && wWygladzie.zakladka === 'zdjecia') odswiezZdjecia();
     rysuj();
     scrollTo(0, 0);
     korzen.querySelector('.menu [aria-current]').focus({ preventScroll: true });
@@ -323,6 +386,114 @@ const akcje = {
   kupione: (b) => { przelaczKupione(stan, b.dataset.id, kluczDnia(zegar())); zmien(); },
   odznaczListe: (b) => { odznaczListe(dane, stan, b.dataset.id); zmien(); powiedz('Lista odznaczona.'); },
 
+  widokWygladu: (b) => {
+    Object.assign(wWygladzie, { zakladka: b.dataset.v, seria: null, sesja: null });
+    if (b.dataset.v === 'zdjecia') odswiezZdjecia();
+    rysuj();
+    scrollTo(0, 0);
+  },
+  skora: (b) => {
+    const { v } = b.dataset;
+    odpowiedzOSkorze(stan, kluczDnia(zegar()), v);
+    zmien();
+    powiedz({ tak: 'Od teraz preparat co drugi trening.', nie: 'Świetnie. Zapytam za tydzień.', wroc: 'Znowu po każdym treningu.' }[v]);
+  },
+  kosmetyk: (b) => otworz({ rodzaj: 'kosmetyk', id: b.dataset.id }),
+  kosmetykStan: (b) => {
+    const { v } = b.dataset;
+    oznaczKosmetyk(stan, o.id, v, kluczDnia(zegar()));
+    if (v === 'konczySie') { zmien(); rysujOkno(); return; }
+    schowajOkno();
+    zmien();
+    powiedz(v === 'kupione' ? 'Jest na półce.' : 'Przeniesione do kupienia.');
+  },
+  sesja: (b) => { Object.assign(wWygladzie, { sesja: b.dataset.v, seria: null }); rysuj(); },
+  seria: (b) => {
+    const nazwa = b.dataset.id, i = +b.dataset.v, e = wWygladzie.seria, sesja = biezacaSesja();
+    const zrobiona = sesja.cwiczenia.find((c) => c.nazwa === nazwa).serie[i] != null;
+    // Pierwsze stuknięcie zalicza serię, następne pozwala ją poprawić, a jeszcze jedno cofa.
+    const cofa = zrobiona && e?.nazwa === nazwa && e.i === i;
+    let komplet = false;
+    if (!zrobiona || cofa) { komplet = przelaczSerie(dane, stan, klucz, sesja.id, nazwa, i); }
+    wWygladzie.seria = cofa ? null : { nazwa, i };
+    wWygladzie.sesja = sesja.id;
+    zmien();
+    if (komplet && !zrobiona && !sesja.komplet) powiedz('Cały trening zrobiony. Na Dziś jest już odhaczony.');
+    const pole = korzen.querySelector('#w-powt');
+    if (pole && !pole.value) pole.focus({ preventScroll: true });
+  },
+  powtorzenia: (b) => {
+    const { nazwa, i } = wWygladzie.seria, c = biezacaSesja().cwiczenia.find((x) => x.nazwa === nazwa), byla = c.serie[i];
+    poprawSerie(typeof byla === 'number' ? Math.max(1, byla + +b.dataset.v) : c.zakres.od ?? 1);
+    rysuj();
+  },
+  cofnijSerie: () => {
+    const { nazwa, i } = wWygladzie.seria;
+    przelaczSerie(dane, stan, klucz, biezacaSesja().id, nazwa, i);
+    wWygladzie.seria = null;
+    zmien();
+  },
+  rekord: (b) => otworz({ rodzaj: 'rekord', nazwa: b.dataset.id, wartosc: '', data: kluczDnia(zegar()), dzis: kluczDnia(zegar()) }),
+  zapiszRekord: () => {
+    const w = dodajWynik(dane, stan, o);
+    if (!w) { powiedz('Wpisz samą liczbę, np. 12,34'); return; }
+    schowajOkno();
+    zmien();
+    powiedz(w.rekord ? 'Nowy rekord! Możesz go wrzucić do słoika.' : 'Wynik zapisany.');
+  },
+  usunWynik: (b) => { usunWynik(stan, b.dataset.id); zmien(); rysujOkno(); },
+  wybierzZdjecie: (b) => {
+    const { id } = b.dataset, w = wWygladzie, [l, p] = [w.lewe || zdjecia[0].id, w.prawe || zdjecia.at(-1).id];
+    if (id === l || id === p) return;
+    // Podmieniamy zawsze to starsze stuknięcie, a zdjęcia układają się według daty.
+    const nowe = [w.strona === 'lewe' ? p : l, id].sort((x, y) => zdjecia.findIndex((z) => z.id === x) - zdjecia.findIndex((z) => z.id === y));
+    Object.assign(w, { lewe: nowe[0], prawe: nowe[1], strona: nowe[0] === id ? 'prawe' : 'lewe' });
+    rysuj();
+  },
+  usunZdjecie: (b) => {
+    const { id } = b.dataset, z = zdjecia.find((x) => x.id === id);
+    naTak = async () => { schowajOkno(); await usunZdjecie(id); Object.assign(wWygladzie, { lewe: null, prawe: null }); await odswiezZdjecia(); powiedz('Zdjęcie usunięte.'); };
+    otworz({ rodzaj: 'pytanie', tytul: 'Usunąć zdjęcie?', tekst: `Zdjęcie z ${krotkaData(z.data)} zniknie z aplikacji na stałe.`, tak: 'Usuń' });
+  },
+
+  widokKasy: (b) => { Object.assign(wKasie, { zakladka: b.dataset.v, edycja: false }); rysuj(); scrollTo(0, 0); },
+  typWpisu: (b) => { wKasie.typ = b.dataset.v; rysuj(); },
+  dodajKwote: (b) => {
+    if (!kwota(wKasie.kwota)) { powiedz(wKasie.kwota.trim() ? 'Wpisz samą liczbę, np. 12,50' : 'Najpierw wpisz kwotę.'); korzen.querySelector('#w-kwota').focus(); return; }
+    const w = zapiszWpisKasy(stan, { typ: wKasie.typ, kategoria: b.dataset.id, kwota: wKasie.kwota, data: kluczDnia(zegar()) });
+    Object.assign(wKasie, { kwota: '', typ: 'wydatek' });
+    zmien();
+    powiedz(`${w.typ === 'zarobek' ? 'Zarobek' : w.kategoria}: ${zlotych(w.kwota)}. Zostało ${zlotych(kasa(dane, stan).zostalo)}.`);
+  },
+  edycjaBudzetow: () => { wKasie.edycja = !wKasie.edycja; rysuj(); },
+  calaHistoria: () => { wKasie.historia = !wKasie.historia; rysuj(); },
+  kwota: (b) => {
+    const w = stan.pieniadze.wpisy.find((x) => x.id === b.dataset.id), lista = w.typ === 'zarobek' ? ZAROBKI : kasa(dane, stan).budzety.map((x) => x.nazwa);
+    otworz({ rodzaj: 'kwota', ...w, kwota: pokazLiczbe(w.kwota, 2), co: w.co || '', dzis: kluczDnia(zegar()), kategorie: [...new Set([...lista, w.kategoria])] });
+  },
+  upolowane: (b) => {
+    const x = polowanie(dane, stan).lista.find((p) => p.nazwa === b.dataset.id);
+    if (x.wpis) { akcje.kwota({ dataset: { id: x.wpis.id } }); return; }
+    const { budzety } = kasa(dane, stan), dzis = kluczDnia(zegar());
+    otworz({ rodzaj: 'kwota', typ: 'wydatek', kwota: '', co: x.nazwa, vinted: x.nazwa, kategoria: (budzetNaUbrania(budzety) || budzety[0])?.nazwa || 'Inne', data: dzis, dzis, kategorie: budzety.map((k) => k.nazwa) });
+    okno.querySelector('#w-kw-kwota').focus();
+  },
+  kategoriaKwoty: (b) => { o.kategoria = b.dataset.v; rysujOkno(); },
+  zapiszKwote: () => {
+    if (!zapiszWpisKasy(stan, o)) { powiedz('Wpisz samą liczbę, np. 12,50'); return; }
+    schowajOkno();
+    zmien();
+    powiedz(`Zapisane. Zostało ${zlotych(kasa(dane, stan).zostalo)}.`);
+  },
+  usunKwote: () => {
+    const { id, co, kategoria } = o;
+    naTak = () => { usunWpisKasy(stan, id); schowajOkno(); zmien(); powiedz('Wpis usunięty.'); };
+    otworz({ rodzaj: 'pytanie', tytul: 'Usunąć wpis?', tekst: `${co || kategoria}, ${o.kwota} zł. Kwota wróci do reszty pieniędzy.`, tak: 'Usuń' });
+  },
+  etap: (b) => { const zrobiony = przelaczEtap(stan, b.dataset.v, b.dataset.id, kluczDnia(zegar())); zmien(); if (zrobiony) powiedz('Etap ukończony. Możesz go wrzucić do słoika na Dziś.'); },
+  sprawa: (b) => { przelaczSprawe(stan, b.dataset.id, kluczDnia(zegar())); zmien(); },
+  usunSprawe: (b) => { usunSprawe(stan, b.dataset.id); zmien(); powiedz('Usunięte.'); },
+
   zamykanie: (b) => { const k = b.dataset.k; otworz({ rodzaj: 'zamykanie', klucz: k, dzis: kluczDnia(zegar()), zadania: zgadnij(dane, stan, k), wstep: zadaniaDnia(dane, stan, k).faza.pierwszeDni, tekst: '' }); },
   popraw: (b) => {
     const z = o.zadania.find((x) => x.id === b.dataset.id);
@@ -365,15 +536,17 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-akcja]');
   if (b) akcje[b.dataset.akcja]?.(b);
   // Zamykanie stuknięciem obok zgubiłoby poprawki, więc tam działa tylko krzyżyk.
-  else if (e.target === okno && !['zamykanie', 'sprawdzian'].includes(o?.rodzaj)) schowajOkno();
+  else if (e.target === okno && !['zamykanie', 'sprawdzian', 'rekord', 'kwota'].includes(o?.rodzaj)) schowajOkno();
 });
 document.addEventListener('input', (e) => {
   if (e.target.id === 'w-trudne') o.tekst = e.target.value;
   const { czas, wpis } = e.target.dataset;
   if (wpis) {
     o[wpis] = e.target.value;
-    okno.querySelector('[data-akcja=zapiszSprawdzian]').disabled = !gotowySprawdzian(o);
+    okno.querySelector('[data-zapis]').disabled = !{ sprawdzian: gotowySprawdzian, rekord: gotowyRekord, kwota: gotowaKwota }[o.rodzaj](o);
   }
+  if ('kwota' in e.target.dataset) wKasie.kwota = e.target.value;
+  if ('suwakPole' in e.target.dataset) przesunSuwak(e.target.closest('[data-suwak]'), +e.target.value);
   if (!czas) return;
   o[czas] = e.target.value;
   o.proba = probaTreningu();
@@ -382,8 +555,13 @@ document.addEventListener('input', (e) => {
 });
 document.addEventListener('submit', (e) => {
   e.preventDefault();
-  if (e.target.dataset.formularz !== 'sloik') return;
   const pole = e.target.elements.tekst;
+  if (e.target.dataset.formularz === 'sprawa') {
+    if (!dodajSprawe(stan, pole.value)) return;
+    zmien();
+    return;
+  }
+  if (e.target.dataset.formularz !== 'sloik') return;
   if (!wrzuc(stan, pole.value, klucz > kluczDnia(zegar()) ? kluczDnia(zegar()) : klucz)) return;
   pole.value = '';
   zmien();
@@ -400,6 +578,31 @@ document.addEventListener('change', (e) => {
     e.target.value = pokazLiczbe(z.listy.flatMap((l) => l.lista).find((x) => x.id === zakup)[czego], 3).replace('–', '');
     return;
   }
+  const { kg, budzet } = e.target.dataset;
+  if (kg) {
+    const n = ustawCiezar(dane, stan, klucz, biezacaSesja().id, kg, e.target.value);
+    if (n == null && e.target.value.trim()) powiedz('Wpisz samą liczbę, np. 7,5');
+    e.target.value = pokazLiczbe(stanSesji(dane, stan, klucz, biezacaSesja().id).cwiczenia.find((c) => c.nazwa === kg).kg, 2).replace('–', '');
+    zapisz();
+    return;
+  }
+  if ('powt' in e.target.dataset) {
+    poprawSerie(e.target.value);
+    // Przerysowanie po stuknięciu w następny przycisk, żeby go nie zgubić.
+    const { nazwa, i } = wWygladzie.seria, x = biezacaSesja().cwiczenia.find((c) => c.nazwa === nazwa).serie[i];
+    e.target.value = typeof x === 'number' ? x : '';
+    const kafel = korzen.querySelector('.seria.wybrana');
+    if (typeof x === 'number') kafel.innerHTML = `<b>${x}</b>`;
+    return;
+  }
+  if (budzet) {
+    const nazwa = budzet === '*start' ? null : budzet;
+    if (!ustawBudzet(stan, nazwa, e.target.value)) powiedz('Wpisz samą liczbę, np. 150');
+    zapisz();
+    const k = kasa(dane, stan);
+    e.target.value = pokazLiczbe(nazwa === null ? k.start : k.budzety.find((x) => x.nazwa === nazwa).limit, 2);
+    return;
+  }
   if ('dawka' in e.target.dataset) { stan.ustawienia.dawkaD3 = e.target.value.trim(); zapisz(); return; }
   if (pole) {
     const v = zapiszWpis(stan, klucz, pole, e.target.value);
@@ -409,7 +612,7 @@ document.addEventListener('change', (e) => {
     }
     zapisz();
   } else if (e.target.type === 'file') {
-    wgraj(e.target.files[0]);
+    if ('zdjecie' in e.target.dataset) noweZdjecie(e.target.files[0]); else wgraj(e.target.files[0]);
     e.target.value = '';
   }
 });
@@ -436,7 +639,8 @@ document.addEventListener('visibilitychange', odswiez);
 addEventListener('storage', (e) => { if (e.key === KLUCZ_STANU || e.key === null) { ({ dane, stan } = wczytaj(localStorage)); if (!okno.open) rysuj(); } });
 
 if (dane) {
-  if (domknijMinione(dane, stan, zegar())) zapisz();
+  const domkniete = domknijMinione(dane, stan, zegar());
+  if (dolaczWydatki(stan, dane).dodane || domkniete) zapisz();
   navigator.storage?.persist?.();
 }
 rysuj();

@@ -16,6 +16,11 @@ export const ikona = (n) => `<svg class="ikona" viewBox="0 0 24 24" aria-hidden=
 export const ZAKLADKI = [['dzis', 'Dziś'], ['jedzenie', 'Jedzenie'], ['wyglad', 'Wygląd'], ['kasa', 'Pieniądze'], ['postep', 'Postęp']];
 export const nawigacja = (aktywna = 'dzis') => `<nav class="menu" aria-label="Ekrany">${ZAKLADKI.map(([id, n]) => `<button data-akcja="ekran" data-id="${id}" ${id === aktywna ? 'aria-current="page"' : ''}>${ikona(id)}<span>${n}</span></button>`).join('')}<button class="tylko-laptop" data-akcja="ustawienia">${ikona('ustawienia')}<span>Ustawienia</span></button></nav>`;
 
+export const segment = (akcja, opis, lista, wybrane, klasa = '') => `<div class="segment ${klasa}" role="group" aria-label="${opis}">${lista.map(([id, n]) => `<button data-akcja="${akcja}" data-v="${id}" aria-pressed="${id === wybrane}">${n}</button>`).join('')}</div>`;
+export const pasek = (p) => `<span class="pasek"><i style="width:${Math.max(0, Math.min(100, Math.round(p)))}%"></i></span>`;
+// „12,50 zł”, ale „40 zł” bez zbędnych zer
+export const zlotych = (n) => `${n < 0 ? '−' : ''}${Number.isInteger(n) ? Math.abs(n) : Math.abs(n).toFixed(2).replace('.', ',')} zł`;
+
 export const pierscien = (p, r = 15) => {
   const o = 2 * Math.PI * r;
   return `<svg class="pierscien" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="${r}"/>${p ? `<circle class="pelne" cx="20" cy="20" r="${r}" stroke-dasharray="${o * p / 100} ${o}" transform="rotate(-90 20 20)"/>` : ''}</svg>`;
@@ -26,8 +31,10 @@ export const pasekTygodnia = (m) => `<div class="tydzien" role="group" aria-labe
 export const wiersz = (z, dopisek = '', { akcja = 'zrob', blokada = false } = {}) => `<button type="button" class="wiersz" data-akcja="${akcja}" data-id="${esc(z.id)}" aria-pressed="${z.zrobione}" ${blokada ? 'disabled' : ''}><span class="kratka">${ikona('ptaszek')}</span><span class="nazwa">${esc(z.nazwa)}</span>${dopisek ? `<small>${esc(dopisek)}</small>` : ''}</button>`;
 
 const krok = (k) => `<li>${esc(k.tekst)}${k.szczegoly.length ? `<ul>${k.szczegoly.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>` : ''}</li>`;
+export const krokiRutyny = (r) => `<ol>${r.kroki.map(krok).join('')}</ol>${r.dodatkowo?.length ? `<p class="dodatkowo">Dziś też: ${esc(r.dodatkowo.join(', ').toLowerCase())}</p>` : ''}`;
+export const pytanieSkory = () => `<div class="propozycja pytanie-skory"><p><small>Raz w tygodniu</small>Czy skóra piecze albo się łuszczy?</p><span><button class="przycisk" data-akcja="skora" data-v="nie">Nie</button><button class="przycisk" data-akcja="skora" data-v="tak">Tak</button></span></div>`;
 export const rutyna = (r, otwarta) => `<details class="kroki" data-szczegoly="${r.id}" ${otwarta ? 'open' : ''}><summary><span><b>${r.nazwa}</b><small>włosy: ${esc(r.wlosy)}</small></span>${ikona('strzalka')}</summary>
-  <ol>${r.kroki.map(krok).join('')}</ol>${r.dodatkowo?.length ? `<p class="dodatkowo">Dziś też: ${esc(r.dodatkowo.join(', ').toLowerCase())}</p>` : ''}</details>`;
+  ${krokiRutyny(r)}</details>`;
 
 const skala = (m, pole, nazwa) => `<div class="skala" role="group" aria-label="${nazwa}"><span>${nazwa}</span><div>${[1, 2, 3, 4, 5].map((n) => `<button data-akcja="skala" data-pole="${pole}" data-v="${n}" aria-pressed="${m.wpisy[pole] === n}">${n}</button>`).join('')}</div></div>`;
 export const wpisy = (m) => {

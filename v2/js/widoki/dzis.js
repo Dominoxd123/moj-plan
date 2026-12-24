@@ -1,5 +1,5 @@
 // Ekran Dziś: góra na całą szerokość, dzień jako pozioma wstęga, zaznaczanie w czterech obszarach.
-import { ZAKLADKI, esc, ikona, nawigacja, pasekTygodnia, przelacznikMinimum, przelacznikTreningu, przyciskOpoznienia, rutyna, wiersz, wpisy } from './wspolne.js';
+import { ZAKLADKI, esc, ikona, nawigacja, pasekTygodnia, przelacznikMinimum, przelacznikTreningu, przyciskOpoznienia, pytanieSkory, rutyna, wiersz, wpisy } from './wspolne.js';
 import { NAZWY_TYPOW, ileCzasu, tekstDni } from './dzis-model.js';
 import { DNI_KROTKIE, naGodzine, zKlucza } from '../silnik/daty.js';
 
@@ -113,13 +113,11 @@ export const ekranDzis = (m, otwarte) => `${nawigacja()}
   <div class="tresc">${zaproszenie(m)}${m.pierwszeDni ? obszary(m) : ''}<section class="tydzien-pole">${pasekTygodnia(m)}</section>
   ${wstega(m)}
   <div class="kolumny ${m.pierwszeDni ? 'dwie' : ''}"><div>${dalej(m, otwarte)}${szkola(m, otwarte)}${przelaczniki(m)}${stopkaDnia(m)}</div>${m.pierwszeDni ? '' : `<div class="najpierw">${obszary(m)}</div>`}
-    <div><section class="karta"><h2>Rutyny na ${m.czyDzis ? 'dziś' : 'ten dzień'}</h2>${rutyna(m.rano, otwarte.has('rano'))}${rutyna(m.wieczor, otwarte.has('wieczor'))}</section>
+    <div><section class="karta"><h2>Rutyny na ${m.czyDzis ? 'dziś' : 'ten dzień'}</h2>${rutyna(m.rano, otwarte.has('rano'))}${rutyna(m.wieczor, otwarte.has('wieczor'))}${m.pytanieSkory ? pytanieSkory() : ''}</section>
     ${m.pierwszeDni || m.przyszly ? '' : `<section class="karta"><h2>Szybkie wpisy</h2>${wpisy(m)}</section>`}${sloik(m)}</div></div></div>
 </main>`;
 
 const CO_BEDZIE = {
-  wyglad: 'Rutyny na cały tydzień, półka z kosmetykami, treningi z seriami i rekordy.',
-  kasa: 'Budżety, wydatki w dwóch stuknięciach i ścieżki do celów.',
   postep: 'Profil drogi, zdobyte szczyty, wykresy i wnioski o Tobie.',
 };
 export const ekranWkrotce = (id) => `${nawigacja(id)}

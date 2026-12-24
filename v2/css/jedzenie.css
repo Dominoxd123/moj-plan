@@ -15,9 +15,9 @@
 .makro { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .makro li { display: grid; gap: 4px; align-content: start; font-size: 14px; color: #cdd6e8; }
 .makro b { font-weight: 500; font-size: 15px; color: var(--na-scenie); font-variant-numeric: tabular-nums; }
-.jedzenie .pasek { display: block; height: 5px; border-radius: 3px; background: var(--linia); overflow: hidden; }
+.zakladka .pasek { display: block; height: 5px; border-radius: 3px; background: var(--linia); overflow: hidden; }
 .pasek i { display: block; height: 100%; border-radius: 3px; background: var(--mosiadz); }
-.jedzenie .scena .pasek { background: rgb(255 255 255 / .2); }
+.zakladka .scena .pasek { background: rgb(255 255 255 / .2); }
 .odstep { margin-top: 8px; }
 .gotowe { font-weight: 500; color: var(--zielony); }
 

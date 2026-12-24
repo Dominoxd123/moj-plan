@@ -9,6 +9,7 @@ import { poraZamkniecia } from '../silnik/zamykanie.js';
 import { RODZAJE, lekcjeDnia, mowDzien, nadchodzace, nastepnyDzienLekcji, przydzial } from '../silnik/nauka.js';
 import { rutynaRano, rutynaWieczor } from '../silnik/rutyny.js';
 import { dzienZeStanu } from '../silnik/stan.js';
+import { pytanieOSkore } from '../silnik/skora.js';
 
 export const NAZWY_TYPOW = { stale: 'stałe', dojazd: 'dojazd', posilek: 'posiłek', rutyna: 'rutyna', elastyczne: 'elastyczne', zapas: 'zapas', wolne: 'wolne', opoznienie: 'opóźnienie' };
 
@@ -104,7 +105,8 @@ export function modelDzis({ dane, stan, teraz, klucz }) {
     bezGodziny: stale.filter((z) => !przypisane.has(z.id)), stalePunkty: w.plan.stale,
     bloki, celBlokow: w.plan.cel || 0, najwyzejBlokow: w.plan.najwyzej || 0,
     opoznienia: dzien.opoznienia || [],
-    rano: rutynaRano(dane, klucz), wieczor: rutynaWieczor(dane, klucz, dzien),
+    rano: rutynaRano(dane, klucz), wieczor: rutynaWieczor(dane, klucz, dzien, stan),
+    pytanieSkory: klucz === dzis && !w.faza.pierwszeDni && pytanieOSkore(dane, stan, dzis),
     wpisy: dzien.wpisy || {},
     seria: seria(dane, stan, teraz),
     droga: droga(metry(dane, stan)),

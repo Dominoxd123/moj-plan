@@ -2,7 +2,8 @@
 import { esc, ikona, wiersz } from './wspolne.js';
 import { ileCzasu, opisZmiany, podziel, tekstDni } from './dzis-model.js';
 import { DNI_KROTKIE, naGodzine, opisDaty, zKlucza, MIESIACE } from '../silnik/daty.js';
-import { odmiana } from '../silnik/liczby.js';
+import { odmiana, pokazLiczbe } from '../silnik/liczby.js';
+import { kwota } from '../silnik/kasa.js';
 import { opoznij } from '../silnik/opoznienia.js';
 import { roznice } from '../silnik/trening.js';
 import { RODZAJE } from '../silnik/nauka.js';
@@ -42,7 +43,7 @@ export const oknoSprawdzianu = (o) => {
   <label class="pole"><span>${o.terminy.length ? 'Albo inny dzień' : 'Kiedy'}</span><span class="wejscie"><input id="w-sp-data" type="date" min="${o.dzis}" data-wpis="data" value="${o.data}"></span></label>
   <label class="pole"><span>Z czego (nieobowiązkowe)</span><span class="wejscie"><input id="w-sp-temat" type="text" maxlength="80" autocomplete="off" data-wpis="temat" value="${esc(o.temat)}"></span></label>
   <p class="podpis">Sprawdzian dostaje do 3 ostatnich bloków nauki przed terminem, kartkówka jeden.</p>
-  <div class="stopka">${o.id ? '<button class="przycisk cichy" type="button" data-akcja="usunSprawdzian">Usuń</button>' : ''}<button class="przycisk glowny" type="button" data-akcja="zapiszSprawdzian" ${gotowySprawdzian(o) ? '' : 'disabled'}>Zapisz</button></div>`;
+  <div class="stopka">${o.id ? '<button class="przycisk cichy" type="button" data-akcja="usunSprawdzian">Usuń</button>' : ''}<button class="przycisk glowny" type="button" data-akcja="zapiszSprawdzian" data-zapis ${gotowySprawdzian(o) ? '' : 'disabled'}>Zapisz</button></div>`;
 };
 
 export const oknoZamiany = ({ nazwaPory, posilki, wybrany, zPlanu, nazwaZPlanu, zmieniony }) => `${naglowek(nazwaPory, wybrany ? 'Zamiana dotyczy tylko tego dnia.' : 'Dodajesz tylko na ten dzień.')}
@@ -118,3 +119,24 @@ export const oknoUstawien = ({ motyw, wstep, pora, komunikat }) => `${naglowek('
 
 export const oknoPytania = ({ tytul, tekst, tak }) => `${naglowek(tytul)}<p>${tekst}</p>
   <div class="stopka"><button class="przycisk cichy" type="button" data-akcja="schowaj">Zostaw, jak jest</button><button class="przycisk glowny" type="button" data-akcja="tak">${tak}</button></div>`;
+
+/* Wygląd i pieniądze */
+export const oknoKosmetyku = (k) => `${naglowek(esc(k.nazwa), k.do ? esc(k.do.replace(/^./, (l) => l.toUpperCase())) : '')}
+  ${k.uwaga ? `<p>${esc(k.uwaga)}</p>` : ''}${k.cena ? `<p><b>Cena:</b> ${esc(k.cena)}</p>` : ''}${k.kupione ? `<p class="podpis">Kupione ${krotkaData(k.kupione)}</p>` : ''}
+  ${k.mam ? `<button class="minimum" type="button" data-akcja="kosmetykStan" data-v="konczySie" aria-pressed="${k.konczySie}"><span><b>Kończy się</b><small>Trafi na listę do kupienia.</small></span><i></i></button>` : ''}
+  <div class="stopka">${k.mam ? '<button class="przycisk cichy" type="button" data-akcja="kosmetykStan" data-v="skonczylSie">Już nie mam</button>' : ''}${k.mam && !k.konczySie ? '' : '<button class="przycisk glowny" type="button" data-akcja="kosmetykStan" data-v="kupione">Kupione</button>'}</div>`;
+
+export const gotowyRekord = (o) => !!(kwota(o.wartosc) && o.data);
+export const oknoRekordu = (o) => `${naglowek(esc(o.nazwa.replace(/\s*max$/i, '').replace(/^./, (l) => l.toUpperCase())), o.najlepszy ? `Najlepszy wynik: ${pokazLiczbe(o.najlepszy.wartosc, o.miejsca)} ${o.jednostka}` : 'Wpisz pierwszy wynik.')}
+  <div class="pola"><label class="pole"><span>Wynik</span><span class="wejscie"><input id="w-rek-wartosc" type="text" inputmode="decimal" autocomplete="off" data-wpis="wartosc" value="${esc(o.wartosc)}"><i>${o.jednostka}</i></span></label>
+    <label class="pole"><span>Kiedy</span><span class="wejscie"><input id="w-rek-data" type="date" max="${o.dzis}" data-wpis="data" value="${o.data}"></span></label></div>
+  ${o.wpisy.length || o.start != null ? `<section><h3>Wszystkie wyniki</h3><ul class="wygrane">${[...o.wpisy].reverse().map((w) => `<li><span>${pokazLiczbe(w.wartosc, o.miejsca)} ${o.jednostka}<small>${krotkaData(w.data)}</small></span><button class="okragly" type="button" data-akcja="usunWynik" data-id="${w.id}" aria-label="Usuń wynik ${pokazLiczbe(w.wartosc, o.miejsca)}">${ikona('zamknij')}</button></li>`).join('')}${o.start != null ? `<li><span>${pokazLiczbe(o.start, o.miejsca)} ${o.jednostka}<small>na start</small></span></li>` : ''}</ul></section>` : ''}
+  <div class="stopka"><button class="przycisk glowny" type="button" data-akcja="zapiszRekord" data-zapis ${gotowyRekord(o) ? '' : 'disabled'}>Zapisz wynik</button></div>`;
+
+export const gotowaKwota = (o) => !!(kwota(o.kwota) && o.kategoria && o.data);
+export const oknoKwoty = (o) => `${naglowek(o.id ? 'Popraw wpis' : esc(o.co), o.id ? '' : 'Za ile kupione?')}
+  <div class="pola"><label class="pole"><span>Kwota</span><span class="wejscie"><input id="w-kw-kwota" type="text" inputmode="decimal" autocomplete="off" data-wpis="kwota" value="${esc(o.kwota)}"><i>zł</i></span></label>
+    <label class="pole"><span>Kiedy</span><span class="wejscie"><input id="w-kw-data" type="date" max="${o.dzis}" data-wpis="data" value="${o.data}"></span></label></div>
+  <label class="pole"><span>${o.typ === 'zarobek' ? 'Za co' : 'Na co'} (nieobowiązkowe)</span><span class="wejscie"><input id="w-kw-co" type="text" maxlength="80" autocomplete="off" data-wpis="co" value="${esc(o.co)}"></span></label>
+  <div class="wybor maly przedmioty" role="group" aria-label="Kategoria">${o.kategorie.map((x) => `<button type="button" data-akcja="kategoriaKwoty" data-v="${esc(x)}" aria-pressed="${x === o.kategoria}">${esc(x)}</button>`).join('')}</div>
+  <div class="stopka">${o.id ? '<button class="przycisk cichy" type="button" data-akcja="usunKwote">Usuń</button>' : ''}<button class="przycisk glowny" type="button" data-akcja="zapiszKwote" data-zapis ${gotowaKwota(o) ? '' : 'disabled'}>Zapisz</button></div>`;

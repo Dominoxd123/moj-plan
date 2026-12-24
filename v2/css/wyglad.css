@@ -1,0 +1,123 @@
+/* Zakładka Wygląd: rutyny, trening, półka, zdjęcia */
+.wyglad .segment.na-scenie button { padding: 0 4px; font-size: 15.5px; }
+.zakladka .makro b { overflow-wrap: anywhere; }
+
+.zrobione-cale { gap: 10px; padding-left: 12px; }
+.zrobione-cale .kratka { width: 24px; height: 24px; }
+.zrobione-cale .kratka .ikona { width: 16px; height: 16px; }
+.zrobione-cale[aria-pressed="true"] { background: var(--zielony); border-color: var(--zielony); color: var(--tlo-karty); }
+.zrobione-cale[aria-pressed="true"] > .kratka { background: var(--tlo-karty); border-color: var(--tlo-karty); color: var(--zielony); }
+.rutyna-dnia .kroki { margin-top: 12px; }
+.rutyna-dnia .kroki ol { gap: 10px; padding-bottom: 4px; }
+.rutyna-dnia .dodatkowo { padding: 10px 0 0 28px; }
+.rutyna-dnia .brak { margin-top: 14px; display: grid; gap: 10px; justify-items: start; }
+.brak .przycisk { border-color: currentColor; }
+.pytanie-skory { margin-top: 14px; }
+.pytanie-skory .przycisk { flex: 1; max-width: 140px; }
+
+.w-ciagu-dnia dl { margin: 8px 0 0; }
+.w-ciagu-dnia dl div { display: grid; gap: 2px; padding: 10px 0; border-top: 1px solid var(--linia); }
+.w-ciagu-dnia dl div:first-child { border-top: 0; }
+.w-ciagu-dnia dt { font-weight: 600; }
+.w-ciagu-dnia dd { margin: 0; }
+.w-ciagu-dnia dd small { display: block; margin-top: 2px; }
+.w-ciagu-dnia .ten dt::after { content: "dziś"; margin-left: 8px; font-weight: 500; font-size: 13.5px; color: var(--mosiadz-tekst); }
+
+.tydzien-rutyn { width: 100%; border-collapse: collapse; margin-top: 8px; }
+.tydzien-rutyn th, .tydzien-rutyn td { text-align: left; vertical-align: top; }
+.tydzien-rutyn td small { display: block; }
+.tydzien-rutyn tbody th { font-weight: 600; }
+.tydzien-rutyn tbody th::first-letter { text-transform: uppercase; }
+
+/* Trening */
+.sesja .segment { margin-bottom: 12px; }
+.sesja > .podpis { margin-top: 6px; }
+.rozgrzewka { margin-top: 12px; padding: 12px 14px; border-radius: var(--rog); background: color-mix(in srgb, var(--linia) 42%, transparent); }
+.rozgrzewka b { font-weight: 600; margin-right: 4px; }
+.cwiczenia { margin: 6px 0 4px; }
+.cwiczenie { padding: 14px 0; border-top: 1px solid var(--linia); display: grid; gap: 4px; align-content: start; }
+.cwiczenie:first-child { border-top: 0; }
+.co { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.co b { font-weight: 600; font-size: 17px; }
+.co span { flex: none; max-width: 48%; text-align: right; font: 500 17px/1.2 var(--tytul); font-variant-numeric: lining-nums; }
+.serie { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 2px; }
+.seria { display: grid; place-items: center; width: 52px; height: 48px; border: 1.5px solid var(--linia-mocna); border-radius: var(--rog); color: var(--cichy); background: var(--tlo-pola); transition: background .2s; }
+.seria b { font: 500 21px/1 var(--tytul); font-variant-numeric: lining-nums; }
+.seria[aria-pressed="true"] { background: var(--zielony); border-color: var(--zielony); color: var(--tlo-karty); }
+.seria.wybrana { outline: 2px solid var(--mosiadz); outline-offset: 2px; }
+.ciezar { margin-left: auto; width: 92px; }
+.ciezar input, .poprawka input { width: 100%; min-width: 0; min-height: 46px; padding: 0 4px 0 10px; border: 0; background: none; font-size: 17px; }
+.poprawka { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+.poprawka > span:first-child { font-size: 14.5px; color: var(--cichy); white-space: nowrap; }
+.poprawka .wejscie { width: 118px; }
+.poprawka .okragly { border: 1px solid var(--linia-mocna); font: 400 24px/1 var(--tekst); }
+.poprawka .tekstowy { margin-left: auto; padding: 0 4px; }
+.rada { font-size: 14.5px; }
+.gotowe-dolozyc { color: var(--zielony); font-weight: 600; }
+.progresja { padding: 12px 0; border-top: 1px solid var(--linia); }
+.sesja > .duzy { width: 100%; }
+.termin i { text-align: right; font-variant-numeric: lining-nums; }
+.termin i small { font: 400 14px/1.2 var(--tekst); }
+.rekordy .termin i { font-size: 24px; }
+.rekordy .termin:first-child, .wyglad .karta > h2 + .zasady { border-top: 0; }
+.rekordy { margin-top: 4px; }
+.miniatury .tekstowy { min-width: 60px; text-align: center; }
+
+/* Półka */
+.polka .termin i { display: flex; align-items: center; gap: 4px; font: 500 14.5px/1.2 var(--tekst); color: var(--mosiadz-tekst); }
+.polka .termin .ikona { width: 20px; color: var(--cichy); }
+.polka .termin:first-of-type { border-top: 0; }
+
+/* Zdjęcia */
+.porownanie { margin: 14px 0 0; }
+.kadr { position: relative; overflow: hidden; border-radius: 14px; background: var(--linia); aspect-ratio: 3 / 4; max-height: 68vh; margin: 0 auto; max-width: 100%; }
+.kadr img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+[data-suwak] .kadr { cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.kadr .po { clip-path: inset(0 0 0 var(--x)); background: var(--linia); }
+.kadr i { position: absolute; top: 0; bottom: 0; left: var(--x); width: 3px; margin-left: -1.5px; background: #fff; box-shadow: 0 0 6px rgb(0 0 0 / .45); }
+.kadr i::after { content: ""; position: absolute; top: 50%; left: 50%; width: 40px; height: 40px; border-radius: 50%; transform: translate(-50%, -50%); background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314264a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 7l-5 5 5 5M15 7l5 5-5 5'/%3E%3C/svg%3E") center / 24px no-repeat; box-shadow: 0 1px 8px rgb(0 0 0 / .35); }
+.porownanie figcaption { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; margin-top: 8px; font-weight: 500; }
+.porownanie input { min-height: 44px; width: 100%; accent-color: var(--mosiadz); }
+.miniatury { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 12px; margin-top: 12px; }
+.miniatury li { display: grid; justify-items: center; }
+.miniatura { display: grid; gap: 4px; width: 100%; text-align: center; font-size: 14px; }
+.miniatura img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 10px; }
+.miniatura[aria-pressed="true"] img { outline: 3px solid var(--mosiadz); outline-offset: 2px; }
+
+@media (max-width: 1023px) {
+  .tydzien-rutyn thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .tydzien-rutyn, .tydzien-rutyn tbody, .tydzien-rutyn tr { display: block; }
+  .tydzien-rutyn tr { padding: 10px 0; border-top: 1px solid var(--linia); }
+  .tydzien-rutyn tr:first-child { border-top: 0; }
+  .tydzien-rutyn tbody th { display: block; padding-bottom: 2px; }
+  .tydzien-rutyn td { display: grid; grid-template-columns: 92px minmax(0, 1fr); padding: 2px 0; }
+  .tydzien-rutyn td::before { content: attr(data-co); color: var(--cichy); font-size: 14.5px; }
+  .tydzien-rutyn td small { grid-column: 2; }
+  .tydzien-rutyn .ten th::after { content: "wybrany dzień"; margin-left: 8px; font-weight: 500; font-size: 13.5px; color: var(--mosiadz-tekst); }
+  .polki > div { display: contents; }
+  .polki .odstawione { order: 3; }
+  .ciag-dalszy { margin-top: -32px; padding-top: 0; border-radius: 0 0 18px 18px; }
+  .ciag-dalszy h2 { display: none; }
+  .polki .ciag-dalszy .termin:first-of-type { border-top: 1px solid var(--linia); }
+}
+@media (min-width: 1024px) {
+  .wyglad .plaska .segment { max-width: 380px; }
+  .sesja .segment { max-width: 340px; }
+  .plaska .duza.tekst { font-size: clamp(30px, 3vw, 44px); }
+  .caly-tydzien { order: 3; }
+  .tydzien-rutyn th, .tydzien-rutyn td { padding: 10px 16px 10px 0; border-top: 1px solid var(--linia); }
+  .tydzien-rutyn thead th { border-top: 0; font-weight: 500; font-size: 14.5px; color: var(--cichy); }
+  .tydzien-rutyn .ten { background: color-mix(in srgb, var(--mosiadz-pole) 45%, transparent); }
+  .tydzien-rutyn tr > :first-child { padding-left: 12px; }
+  .kolumny.trening { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+  .cwiczenia { display: grid; grid-template-columns: 1fr 1fr; column-gap: 36px; }
+  .cwiczenie:nth-child(2) { border-top: 0; }
+  .sesja > .duzy { width: auto; }
+  .kolumny.zdjecia { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+}
+/* Cztery zakładki potrzebują szerszej pierwszej kolumny na węższym laptopie */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .wyglad .plaska { grid-template-columns: 316px minmax(0, 1fr) minmax(0, 1.1fr); gap: 16px 28px; }
+  .wyglad .plaska .makro li { grid-template-columns: fit-content(60%) minmax(0, 1fr); column-gap: 10px; }
+  .wyglad .plaska .makro b { text-align: right; }
+}

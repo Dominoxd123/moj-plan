@@ -28,7 +28,12 @@ const luzny = () => [
 const kalendarz = (wieczor) => ({ wlosyRano: 'grzebień', wlosyWieczor: wieczor, dodatkowo: [] });
 
 export const przyklad = () => ({
-  cele: [{ id: 'cukierki', nazwa: 'Dni bez cukierków' }],
+  cele: [{ id: 'cukierki', nazwa: 'Dni bez cukierków' }, { id: 'malowanie', nazwa: 'Malowanie', tygodniowoH: 2 }, { id: 'prawo', nazwa: 'Prawo jazdy', termin: 'wiosna 2030' }, { id: 'sport', nazwa: 'Sport', mierz: ['200 m', 'przysiady max'] }],
+  profil: { rekordy: { '200 m': 40.5 } },
+  kosmetyki: [
+    { id: 'krem', nazwa: 'Krem Z', mam: true, do: 'twarz' }, { id: 'pasta', nazwa: 'Pasta Y', mam: true, do: 'zęby', kupione: '2030-01-02' },
+    { id: 'olejek', nazwa: 'Olejek', mam: false, cena: '10 zł' }, { id: 'puder', nazwa: 'Puder', mam: true, do: 'odstawiony' },
+  ],
   produkty: {
     Chleb: { kcal: 200, bialko: 10, wegle: 40, tluszcz: 2, mikro: { blonnik: 5, sod: 400 } },
     Ser: { kcal: 300, bialko: 20, wegle: 0, tluszcz: 25, mikro: { wapn: 700, sod: 800 } },
@@ -45,6 +50,10 @@ export const przyklad = () => ({
     { id: 'sod', nazwa: 'Sód', jednostka: 'mg', norma: 1500, typ: 'max' },
   ],
   rutyny: {
+    zebyRano: { kroki: ['Pasta, 2 min'] },
+    wlosyMycie: { szampon: ['wt', 'pt', 'ndz'], maska: ['ndz'], kroki: ['Szampon na skórę, w dni szamponu', 'Odżywka 1 min albo w niedzielę maska 4 min', 'Spłukać'] },
+    zebyPlyn: 'Płyn po obiedzie.',
+    wlosyTrening: 'Czepek.',
     kolejnoscRano: ['Pasta', 'Włosy według dnia'],
     kolejnoscWieczor: ['Prysznic i włosy według dnia', 'Twarz: po treningu żel X, bez treningu woda', 'Krem'],
     twarzWieczor: { zel: { start: '2030-01-08' } },
@@ -54,8 +63,19 @@ export const przyklad = () => ({
       pt: kalendarz('szampon'), sob: kalendarz('woda'), ndz: kalendarz('szampon i maska'),
     },
   },
-  nauka: { szkola: { przedmioty: ['Chemia', 'Historia', 'Muzyka'], tydzien: { pon: 'Chemia', wt: 'Historia. Weź atlas', sr: 'Muzyka' } } },
-  treningi: { klub: { dni: { pon: 'pływanie', wt: 'pływanie' }, godziny: '16:00–17:00', sobota: 'czasem, 9:30–10:30, wtedy bez treningu w domu' } },
+  nauka: {
+    malowanie: { etapy: [{ nazwa: 'Kreska', tygodnie: '1–2', koniec: 'Dziesięć szkiców' }, { nazwa: 'Kolor', tygodnie: '3–4', koniec: 'Jeden obraz' }], stan: 'Etap 1', zasada: 'Bez pośpiechu.' },
+    ksiazki: [{ tytul: 'Książka P', autor: 'Autor', stan: 'w trakcie' }],
+    prawo: ['Znaki', 'Jazda'],
+    nawyki: ['Szklanka wody'],
+    szkola: { przedmioty: ['Chemia', 'Historia', 'Muzyka'], tydzien: { pon: 'Chemia', wt: 'Historia. Weź atlas', sr: 'Muzyka' } },
+  },
+  treningi: { klub: { dni: { pon: 'pływanie', wt: 'pływanie' }, godziny: '16:00–17:00', sobota: 'czasem, 9:30–10:30, wtedy bez treningu w domu' },
+    sesjaA: { nazwa: 'Brzuch', dzien: 'sr', wPrzerwie: 'czw', cwiczenia: [['Brzuszki', '2 × 10–12', ''], ['Uginanie z gumą', '2 × 8–10', 'Powoli']] },
+    sesjaB: { nazwa: 'B', dzien: 'sob', wPrzerwie: 'sob', cwiczenia: [['Uginanie z gumą', '3 × 8–10', ''], ['Drążek', '2 × max minus 1', ''], ['Podpór', '1 × 20 s na stronę', 'Opcjonalnie']] },
+    progresja: 'Góra zakresu we wszystkich seriach: +1 kg na hantel albo +2 powtórzenia. Bez bólu.',
+    zdjecie: 'Co 3 tygodnie, przy oknie.',
+  },
   tydzienSzkolny: {
     dni: { pon: zwykly(), wt: zwykly(), sr: zwykly(), czw: zwykly(), pt: zwykly(), sob: luzny(), ndz: luzny() },
     dodatkiBezGodziny: ['Jedno nowe słowo'],
@@ -64,7 +84,7 @@ export const przyklad = () => ({
     od: '2030-02-01', do: '2030-02-14',
     stale: { pon: 'klub 11:00', wt: 'klub 11:00', sr: 'klub 11:00', czw: 'dom: A', pt: 'klub 11:00', sob: 'dom: B', ndz: 'przegląd tygodnia 12:00' },
   },
-  dniSpecjalne: { '2030-02-05': 'Wyjazd: tylko minimum.', '2030-02-06': 'Rano trening w klubie.', '2030-05/06': 'Godziny jeszcze nieznane.' },
+  dniSpecjalne: { '2030-02-05': 'Wyjazd: tylko minimum.', '2030-02-06': 'Rano trening w klubie.', '2030-02-08': 'Trening z kartki, a bez niej sesja Brzuch.', '2030-05/06': 'Godziny jeszcze nieznane.' },
   kuchnia: {
     gotowanie: [{ dzien: 'ndz', od: '17:00', do: '18:00', co: 'Zupa na trzy dni.' }],
     rozmrazanie: { pon: 'zupa na wtorek', wt: 'chleb na środę' },
@@ -87,5 +107,6 @@ export const przyklad = () => ({
   minimumDnia: ['Sen o czasie', 'Jedzenie według planu', 'Oczy', 'Zęby'],
   pierwszeDni: { rzeczy: ['Rutyna wieczorna', 'Łóżko o czasie', 'Jeden blok nauki'] },
   cukierki: { koniec: '2030-01-01T12:00', zasady: ['Przycisk: 5 minut odliczania, woda, spacer.', 'Pomoc: zadzwoń do kogoś.'] },
-  pieniadze: { wydane: [{ data: '2030-01-05', co: 'Piłka', kwota: 19.99, kategoria: 'Inne' }, { data: '2030-01-05', co: 'Kubek', kwota: 8, kategoria: 'Inne' }] },
+  doZalatwienia: ['Klucze', 'Bilet'],
+  pieniadze: { start: 200, budzety: { Hobby: 150, Książki: 80 }, vinted: ['Lampa 40–80 zł', 'Kapelusz'], wydane: [{ data: '2030-01-05', co: 'Piłka', kwota: 19.99, kategoria: 'Inne' }, { data: '2030-01-05', co: 'Kubek', kwota: 8, kategoria: 'Inne' }] },
 });

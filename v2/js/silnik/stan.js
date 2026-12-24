@@ -11,14 +11,19 @@ export const pustyStan = (start) => ({
   sprawdziany: [],
   potkniecia: [],
   zakupy: { kupione: {}, ilosci: {}, ceny: {} },
-  pieniadze: { start: null, budzety: null, wpisy: [] },
+  pieniadze: { start: null, budzety: null, wpisy: [], zDanych: [] },
+  rekordy: [],
+  skora: [],
+  polka: {},
+  sciezki: {},
+  sprawy: { zrobione: {}, wlasne: [] },
   stare: null,
 });
 
 // Starszy zapis albo kopia może nie mieć nowych pól.
 export function uzupelnijStan(stan) {
   const pusty = pustyStan(stan.start);
-  return { ...pusty, ...stan, ustawienia: { ...pusty.ustawienia, ...stan.ustawienia } };
+  return { ...pusty, ...stan, ustawienia: { ...pusty.ustawienia, ...stan.ustawienia }, pieniadze: { ...pusty.pieniadze, ...stan.pieniadze } };
 }
 
 export const dzienZeStanu = (stan, k) => stan.dni[k] || {};
