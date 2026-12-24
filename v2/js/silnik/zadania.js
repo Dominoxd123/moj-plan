@@ -1,6 +1,7 @@
 import { dodajDni, ileDni } from './daty.js';
 import { planDnia } from './plan.js';
 import { zOpoznieniami } from './opoznienia.js';
+import { zTreningiem } from './trening.js';
 import { dzienZeStanu } from './stan.js';
 
 export const OBSZARY = [
@@ -69,7 +70,7 @@ function zadaniaMinimum(dane) {
 // Lista rzeczy do zaznaczenia danego dnia, po wszystkich opóźnieniach.
 export function zadaniaDnia(dane, stan, k) {
   const dzien = dzienZeStanu(stan, k);
-  const plan = planDnia(dane, k);
+  const plan = zTreningiem(dane, planDnia(dane, k), dzien);
   plan.os = zOpoznieniami(plan.os, dzien.opoznienia);
   const f = faza(stan, k);
   const zrob = (z) => ({ minimum: false, blok: false, od: null, ...z, zrobione: !!dzien.zrobione?.[z.id] });

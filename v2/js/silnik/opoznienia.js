@@ -11,7 +11,7 @@ const nieruchomy = (b) => STALE_TYPY.includes(b.typ) || b.typ === 'opoznienie';
 // Zabiera „ile” minut z odcinka według zasad: zapas, skrócenie elastycznych,
 // wypadanie elastycznych i czas wolny do połowy, na końcu krótsza rutyna.
 // Zwraca, ilu minut nie udało się znaleźć.
-function zabierz(lista, ile, { ostroznie = false } = {}) {
+export function zabierz(lista, ile, { ostroznie = false } = {}) {
   let brak = ile;
   const skroc = (b, minimum) => {
     const x = Math.min(brak, Math.max(0, b.dl - minimum));

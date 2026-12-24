@@ -1,7 +1,7 @@
 // Wszystko, co ekran Dziś ma do pokazania, bez HTML.
 import { DNI_KROTKIE, ileCzasu, kluczDnia, minutaDnia, naGodzine, opisDaty, tydzien, zKlucza } from '../silnik/daty.js';
 import { odmiana } from '../silnik/liczby.js';
-import { terazINastepne } from '../silnik/plan.js';
+import { czyTreningKlub, terazINastepne } from '../silnik/plan.js';
 import { OBSZARY, idZBloku, wynikDnia } from '../silnik/zadania.js';
 import { droga, licznikDni, licznikZDanych, metry, nazwaLicznika, seria, wczorajDoUzupelnienia } from '../silnik/postep.js';
 import { propozycje } from '../silnik/sloik.js';
@@ -58,6 +58,7 @@ export function modelDzis({ dane, stan, teraz, klucz }) {
     przyszly: klucz > dzis, zamkniety: !!dzien.zamkniety, pora: naGodzine(pora),
     poraZamykac: klucz === dzis && !dzien.zamkniety && minutaDnia(teraz) >= pora - 110,
     wczoraj: klucz === dzis ? wczorajDoUzupelnienia(stan, teraz) : null,
+    trening: { wKlubie: czyTreningKlub(dane, klucz), zmieniony: typeof dzien.treningKlub === 'boolean', pokaz: klucz >= dzis },
     pierwszeDni: w.faza.pierwszeDni, zaliczoneWstep: w.faza.zaliczone,
     tylkoMinimum: w.tylkoMinimum, wymuszoneMinimum: w.plan.tylkoMinimum,
     obszary: OBSZARY.map((o) => {

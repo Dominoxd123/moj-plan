@@ -4,17 +4,34 @@ import { ileCzasu, opisZmiany, podziel, tekstDni } from './dzis-model.js';
 import { naGodzine, opisDaty, zKlucza, MIESIACE } from '../silnik/daty.js';
 import { odmiana } from '../silnik/liczby.js';
 import { opoznij } from '../silnik/opoznienia.js';
+import { roznice } from '../silnik/trening.js';
 
 const zamknijKrzyzyk = `<button class="okragly" type="button" data-akcja="schowaj" aria-label="Zamknij okno">${ikona('zamknij')}</button>`;
 const naglowek = (tytul, podpis = '') => `<header><div><h2>${tytul}</h2>${podpis ? `<p class="podpis">${podpis}</p>` : ''}</div>${zamknijKrzyzyk}</header>`;
 export const krotkaData = (k) => { const d = zKlucza(k); return `${d.getDate()} ${MIESIACE[d.getMonth()]}`; };
+
+const listaZmian = (zmiany) => (zmiany.length ? `<ul class="zmiany">${zmiany.map(opisZmiany).map((z) => `<li class="${z.jest === 'wypada' || z.jest === 'znika' ? 'znika' : ''}"><span>${esc(z.co)}${z.dopisek ? `<small>${esc(z.dopisek)}</small>` : ''}</span><span><s>${z.bylo}</s><b>${z.jest}</b></span></li>`).join('')}</ul>` : '');
+
+// Podgląd odświeża się osobno, żeby nie zamykać wybierania godziny.
+export function podgladTreningu({ os, proba }) {
+  if (!proba) return '<p class="podpis">Wpisz godziny albo dodaj trening bez godziny.</p>';
+  if (proba.problem === 'kolizja') return `<p class="brak">O tej porze masz w planie: ${esc(podziel(proba.blok.co)[0])} (${naGodzine(proba.blok.od)}–${naGodzine(proba.blok.do)}). Zmień godzinę albo dodaj trening bez godziny.</p>`;
+  if (proba.problem) return `<p class="brak">${esc(proba.problem)}</p>`;
+  if (!os.length) return '<p class="podpis">Ten dzień nie ma godzin, więc trening będzie po prostu na górze.</p>';
+  const dojazd = proba.os.filter((b) => b.id.startsWith('dt-') && b.typ === 'dojazd');
+  return `${dojazd.length ? `<p class="podpis">Z dojazdem od ${naGodzine(dojazd[0].od)} do ${naGodzine(dojazd.at(-1).do)}.</p>` : ''}${listaZmian(roznice(os, proba.os))}`;
+}
+export const oknoTreningu = (o) => `${naglowek('Dodatkowy trening', 'Trening w domu tego dnia wtedy odpada.')}
+  <div class="pola">${[['od', 'Od'], ['do', 'Do']].map(([id, n]) => `<label class="pole"><span>${n}</span><span class="wejscie"><input id="w-tr-${id}" type="time" step="300" data-czas="${id}" value="${o[id]}"></span></label>`).join('')}</div>
+  <div class="podglad" aria-live="polite">${podgladTreningu(o)}</div>
+  <div class="stopka"><button class="przycisk cichy" type="button" data-akcja="treningBezGodziny">Bez godziny</button><button class="przycisk glowny" type="button" data-akcja="dodajTrening" ${o.proba?.problem || !o.proba ? 'disabled' : ''}>Dodaj trening</button></div>`;
 
 export function oknoOpoznienia({ os, minuta, ile }) {
   const po = ile && opoznij(os, { teraz: minuta, ile }), przed = po?.przed;
   return `${naglowek('Ile masz opóźnienia?')}
     <div class="wybor">${[15, 30, 60].map((n) => `<button type="button" data-akcja="ile" data-v="${n}" aria-pressed="${ile === n}">${n} min</button>`).join('')}</div>
     ${!po ? '<p>Najpierw zobaczysz, co się zmieni. Szkoła, treningi w klubie, dojazdy i sen zostają na swoim miejscu.</p>'
-    : `${po.zmiany.length ? `<ul class="zmiany">${po.zmiany.map(opisZmiany).map((z) => `<li class="${z.jest === 'wypada' || z.jest === 'znika' ? 'znika' : ''}"><span>${esc(z.co)}${z.dopisek ? `<small>${esc(z.dopisek)}</small>` : ''}</span><span><s>${z.bylo}</s><b>${z.jest}</b></span></li>`).join('')}</ul>` : ''}
+    : `${listaZmian(po.zmiany)}
       ${po.brakuje ? `<p class="brak">${przed ? `Przed „${esc(podziel(przed.co)[0])}” (${naGodzine(przed.od)}) brakuje ${ileCzasu(po.brakuje)}. Nie ma już z czego zabrać.` : `Do końca dnia brakuje ${ileCzasu(po.brakuje)}. Sen zostaje bez zmian.`}</p>` : ''}
       ${!po.zmiany.length && !po.brakuje ? '<p>Plan na dziś już się skończył. Nic nie trzeba przesuwać.</p>' : ''}`}
     <div class="stopka"><button class="przycisk cichy" type="button" data-akcja="schowaj">Zostaw, jak jest</button>${po?.zmiany.length ? '<button class="przycisk glowny" type="button" data-akcja="przesun">Przesuń plan</button>' : ''}</div>`;

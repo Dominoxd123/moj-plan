@@ -54,7 +54,7 @@ export const przyklad = () => ({
       pt: kalendarz('szampon'), sob: kalendarz('woda'), ndz: kalendarz('szampon i maska'),
     },
   },
-  treningi: { klub: { dni: { pon: 'pływanie', wt: 'pływanie' } } },
+  treningi: { klub: { dni: { pon: 'pływanie', wt: 'pływanie' }, godziny: '16:00–17:00', sobota: 'czasem, 9:30–10:30, wtedy bez treningu w domu' } },
   tydzienSzkolny: {
     dni: { pon: zwykly(), wt: zwykly(), sr: zwykly(), czw: zwykly(), pt: zwykly(), sob: luzny(), ndz: luzny() },
     dodatkiBezGodziny: ['Jedno nowe słowo'],

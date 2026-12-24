@@ -1,5 +1,5 @@
 // Ekran Dziś: góra na całą szerokość, dzień jako pozioma wstęga, zaznaczanie w czterech obszarach.
-import { esc, ikona, nawigacja, pasekTygodnia, przelacznikMinimum, przyciskOpoznienia, rutyna, wiersz, wpisy } from './wspolne.js';
+import { ZAKLADKI, esc, ikona, nawigacja, pasekTygodnia, przelacznikMinimum, przelacznikTreningu, przyciskOpoznienia, rutyna, wiersz, wpisy } from './wspolne.js';
 import { NAZWY_TYPOW, ileCzasu, tekstDni } from './dzis-model.js';
 import { naGodzine } from '../silnik/daty.js';
 
@@ -86,14 +86,29 @@ const sloik = (m) => {
     <form class="dorzuc" data-formularz="sloik"><input id="w-sloik" name="tekst" type="text" maxlength="160" autocomplete="off" aria-label="Co było trudne" placeholder="Co było trudne?"><button class="przycisk">Wrzuć</button></form></section>`;
 };
 
+const przelaczniki = (m) => {
+  const p = przelacznikTreningu(m) + przelacznikMinimum(m);
+  return p && `<section class="karta przelaczniki">${p}</section>`;
+};
+
 export const ekranDzis = (m, otwarte) => `${nawigacja()}
 <main class="b">${scena(m)}
   <div class="tresc">${zaproszenie(m)}${m.pierwszeDni ? obszary(m) : ''}<section class="tydzien-pole">${pasekTygodnia(m)}</section>
   ${wstega(m)}
-  <div class="kolumny ${m.pierwszeDni ? 'dwie' : ''}"><div>${dalej(m, otwarte)}${przelacznikMinimum(m) && `<section class="karta">${przelacznikMinimum(m)}</section>`}${stopkaDnia(m)}</div>${m.pierwszeDni ? '' : `<div class="najpierw">${obszary(m)}</div>`}
+  <div class="kolumny ${m.pierwszeDni ? 'dwie' : ''}"><div>${dalej(m, otwarte)}${przelaczniki(m)}${stopkaDnia(m)}</div>${m.pierwszeDni ? '' : `<div class="najpierw">${obszary(m)}</div>`}
     <div><section class="karta"><h2>Rutyny na ${m.czyDzis ? 'dziś' : 'ten dzień'}</h2>${rutyna(m.rano, otwarte.has('rano'))}${rutyna(m.wieczor, otwarte.has('wieczor'))}</section>
     ${m.pierwszeDni || m.przyszly ? '' : `<section class="karta"><h2>Szybkie wpisy</h2>${wpisy(m)}</section>`}${sloik(m)}</div></div></div>
 </main>`;
+
+const CO_BEDZIE = {
+  jedzenie: 'Posiłki na dziś, makro, mikroskładniki i lista zakupów.',
+  wyglad: 'Rutyny na cały tydzień, półka z kosmetykami, treningi z seriami i rekordy.',
+  kasa: 'Budżety, wydatki w dwóch stuknięciach i ścieżki do celów.',
+  postep: 'Profil drogi, zdobyte szczyty, wykresy i wnioski o Tobie.',
+};
+export const ekranWkrotce = (id) => `${nawigacja(id)}
+<main class="b wkrotce"><div class="start-gora" data-gora></div><div class="start-tresc"><p class="podpis">${ZAKLADKI.find(([z]) => z === id)[1]}</p><h1>Wkrótce</h1>
+  <p>${CO_BEDZIE[id]}</p><button class="przycisk" data-akcja="ekran" data-id="dzis">Wróć do Dziś</button></div></main>`;
 
 export const ekranStartowy = (maWpisy) => `<main class="start"><div class="start-gora" data-gora></div><div class="start-tresc"><h1>Wgraj swój plan</h1>
   <p>Aplikacja jest jeszcze pusta. Wybierz plik <b>dane.json</b>. Zostanie tylko na tym urządzeniu, nigdzie go nie wysyłam.</p>

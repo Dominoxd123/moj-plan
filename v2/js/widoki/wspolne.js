@@ -14,7 +14,7 @@ const SCIEZKI = {
 export const ikona = (n) => `<svg class="ikona" viewBox="0 0 24 24" aria-hidden="true"><path d="${SCIEZKI[n]}"/></svg>`;
 
 export const ZAKLADKI = [['dzis', 'Dziś'], ['jedzenie', 'Jedzenie'], ['wyglad', 'Wygląd'], ['kasa', 'Pieniądze'], ['postep', 'Postęp']];
-export const nawigacja = () => `<nav class="menu" aria-label="Ekrany">${ZAKLADKI.map(([id, n], i) => `<button data-akcja="ekran" ${i ? '' : 'aria-current="page"'}>${ikona(id)}<span>${n}</span></button>`).join('')}<button class="tylko-laptop" data-akcja="ustawienia">${ikona('ustawienia')}<span>Ustawienia</span></button></nav>`;
+export const nawigacja = (aktywna = 'dzis') => `<nav class="menu" aria-label="Ekrany">${ZAKLADKI.map(([id, n]) => `<button data-akcja="ekran" data-id="${id}" ${id === aktywna ? 'aria-current="page"' : ''}>${ikona(id)}<span>${n}</span></button>`).join('')}<button class="tylko-laptop" data-akcja="ustawienia">${ikona('ustawienia')}<span>Ustawienia</span></button></nav>`;
 
 export const pierscien = (p, r = 15) => {
   const o = 2 * Math.PI * r;
@@ -36,4 +36,10 @@ export const wpisy = (m) => {
   <label class="pole dziennik"><span>Zdanie o dniu</span><input id="w-dziennik" type="text" data-pole="dziennik" value="${esc(m.wpisy.dziennik)}" placeholder="Jedno wystarczy"></label></div>`;
 };
 export const przelacznikMinimum = (m) => (m.pierwszeDni || m.wymuszoneMinimum || m.przyszly ? '' : `<button class="minimum" data-akcja="minimum" aria-pressed="${m.tylkoMinimum}"><span><b>Tylko minimum</b><small>Weekend poza domem albo ciężki dzień. Seria zostaje.</small></span><i></i></button>`);
+export const przelacznikTreningu = ({ trening: t, czyDzis }) => {
+  if (!t.pokaz) return '';
+  const [nazwa, opis] = t.wKlubie ? [czyDzis ? 'Dziś bez treningu' : 'Tego dnia bez treningu', t.zmieniony ? 'Plan i rutyna wieczorna są zmienione.' : 'Trening w klubie wypada, plan i rutyna wieczorna się dopasują.']
+    : ['Mam dodatkowy trening', t.zmieniony ? 'Jest w planie, rutyna wieczorna jak po treningu.' : 'Plan i rutyna wieczorna się dopasują.'];
+  return `<button class="minimum" data-akcja="trening" aria-pressed="${t.zmieniony}"><span><b>${nazwa}</b><small>${opis}</small></span><i></i></button>`;
+};
 export const przyciskOpoznienia = (m) => (m.czyDzis && m.os.length ? `<span class="spoznienie"><button class="przycisk" data-akcja="opoznienie">${ikona('zegar')}Mam opóźnienie</button>${m.opoznienia.length ? `<button class="przycisk cichy" data-akcja="cofnij">${ikona('cofnij')}Cofnij</button>` : ''}</span>` : '');

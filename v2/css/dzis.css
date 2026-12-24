@@ -100,6 +100,11 @@
 .zaproszenie > .ikona { width: 30px; height: 30px; color: var(--mosiadz-tekst); }
 .zaproszenie .glowny { flex: 1 1 170px; max-width: 260px; min-height: 48px; }
 
+/* Ekrany, które dopiero powstaną */
+.wkrotce { display: grid; grid-template-rows: minmax(300px, 46vh) auto; align-content: start; background: var(--tlo-karty); min-height: calc(100vh - 70px); }
+.wkrotce h1 { font-size: 42px; }
+.przelaczniki .minimum + .minimum { border-top: 1px solid var(--linia); margin-top: 12px; padding-top: 14px; }
+
 /* Słoik */
 .sloik { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .dorzuc { display: flex; gap: 8px; }
@@ -164,6 +169,8 @@
   .menu { position: sticky; top: 0; height: 100vh; background: var(--tlo-karty); padding: 28px 14px; display: grid; align-content: start; gap: 4px; }
   .menu button { display: flex; align-items: center; justify-content: flex-start; gap: 12px; padding: 0 14px; min-height: 48px; font-size: 16px; border-radius: 12px; }
   .menu [aria-current] { background: var(--atrament); color: var(--tlo-karty); }
+  .wkrotce { min-height: 100vh; }
+  .wkrotce .gora { height: 100%; }
   .trzy .rzeczy { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
   .trzy .wiersz + .wiersz { border-top: 0; }
   .menu .tylko-laptop { margin-top: 14px; }
