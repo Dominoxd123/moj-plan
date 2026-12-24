@@ -101,7 +101,7 @@
 .zaproszenie .glowny { flex: 1 1 170px; max-width: 260px; min-height: 48px; }
 
 /* Słoik */
-.sloik { display: grid; gap: 12px; }
+.sloik { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .dorzuc { display: flex; gap: 8px; }
 .dorzuc input { flex: 1; min-width: 0; min-height: 46px; padding: 0 12px; font-size: 16px; border: 1px solid var(--linia-mocna); border-radius: var(--rog); background: var(--tlo-pola); }
 .dorzuc input::placeholder { color: var(--cichy); opacity: 1; }
