@@ -1,7 +1,7 @@
 // Okna nad ekranem Dziś. Każde to sam HTML, a stuknięcia obsługuje aplikacja.js.
 import { esc, ikona, wiersz } from './wspolne.js';
 import { ileCzasu, opisZmiany, podziel, tekstDni } from './dzis-model.js';
-import { naGodzine, opisDaty, zKlucza, MIESIACE } from '../silnik/daty.js';
+import { DNI_KROTKIE, naGodzine, opisDaty, zKlucza, MIESIACE } from '../silnik/daty.js';
 import { odmiana } from '../silnik/liczby.js';
 import { opoznij } from '../silnik/opoznienia.js';
 import { roznice } from '../silnik/trening.js';
@@ -29,14 +29,17 @@ export const oknoTreningu = (o) => `${naglowek('Dodatkowy trening', 'Trening w d
   <div class="stopka"><button class="przycisk cichy" type="button" data-akcja="treningBezGodziny">Bez godziny</button><button class="przycisk glowny" type="button" data-akcja="dodajTrening" ${o.proba?.problem || !o.proba ? 'disabled' : ''}>Dodaj trening</button></div>`;
 
 export const INNY = 'Inny';
+const skrotDaty = (k) => { const d = zKlucza(k); return `${DNI_KROTKIE[d.getDay()]} ${d.getDate()}.${String(d.getMonth() + 1).padStart(2, '0')}`; };
 export const gotowySprawdzian = (o) => !!(o.przedmiot && (o.przedmiot !== INNY || o.inny.trim()) && o.data);
 export const oknoSprawdzianu = (o) => {
   const wybor = (akcja, lista, wybrany) => lista.map(([v, n]) => `<button type="button" data-akcja="${akcja}" data-v="${esc(v)}" aria-pressed="${v === wybrany}">${esc(n)}</button>`).join('');
   return `${naglowek(o.id ? 'Popraw termin' : 'Nowy termin')}
   <div class="wybor maly dwa" role="group" aria-label="Rodzaj">${wybor('rodzajSprawdzianu', Object.entries(RODZAJE).map(([id, r]) => [id, r.nazwa]), o.typ)}</div>
   <div class="wybor maly przedmioty" role="group" aria-label="Przedmiot">${wybor('przedmiot', [...o.przedmioty, INNY].map((p) => [p, p]), o.przedmiot)}</div>
-  ${o.przedmiot === INNY ? `<label class="pole"><span>Jaki przedmiot</span><span class="wejscie"><input id="w-sp-inny" type="text" maxlength="40" autocomplete="off" data-wpis="inny" value="${esc(o.inny)}"></span></label>` : ''}
-  <label class="pole"><span>Kiedy</span><span class="wejscie"><input id="w-sp-data" type="date" min="${o.dzis}" data-wpis="data" value="${o.data}"></span></label>
+  ${o.przedmiot === INNY && o.inne.length ? `<div class="wybor maly przedmioty inne" role="group" aria-label="Pozostałe przedmioty">${wybor('innyPrzedmiot', o.inne.map((p) => [p, p]), o.inny)}</div>` : ''}
+  ${o.przedmiot === INNY ? `<label class="pole"><span>${o.inne.length ? 'Albo wpisz' : 'Jaki przedmiot'}</span><span class="wejscie"><input id="w-sp-inny" type="text" maxlength="40" autocomplete="off" data-wpis="inny" value="${esc(o.inny)}"></span></label>` : ''}
+  ${o.terminy.length ? `<div class="terminy"><p class="podpis">Najbliższe lekcje</p><div class="wybor maly cztery" role="group" aria-label="Najbliższe lekcje">${wybor('terminLekcji', o.terminy.map((t) => [t.klucz, skrotDaty(t.klucz)]), o.data)}</div></div>` : ''}
+  <label class="pole"><span>${o.terminy.length ? 'Albo inny dzień' : 'Kiedy'}</span><span class="wejscie"><input id="w-sp-data" type="date" min="${o.dzis}" data-wpis="data" value="${o.data}"></span></label>
   <label class="pole"><span>Z czego (nieobowiązkowe)</span><span class="wejscie"><input id="w-sp-temat" type="text" maxlength="80" autocomplete="off" data-wpis="temat" value="${esc(o.temat)}"></span></label>
   <p class="podpis">Sprawdzian dostaje do 3 ostatnich bloków nauki przed terminem, kartkówka jeden.</p>
   <div class="stopka">${o.id ? '<button class="przycisk cichy" type="button" data-akcja="usunSprawdzian">Usuń</button>' : ''}<button class="przycisk glowny" type="button" data-akcja="zapiszSprawdzian" ${gotowySprawdzian(o) ? '' : 'disabled'}>Zapisz</button></div>`;

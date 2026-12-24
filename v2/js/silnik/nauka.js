@@ -1,5 +1,5 @@
-// Nauka szkolna: przedmiot na każdy dzień i bloki zarezerwowane przed sprawdzianami.
-import { dodajDni, dzienTygodnia, zKlucza } from './daty.js';
+// Nauka szkolna: plan lekcji, przedmiot na każdy dzień i bloki zarezerwowane przed sprawdzianami.
+import { DNI, dodajDni, dzienTygodnia, naMinuty, zKlucza } from './daty.js';
 import { planDnia } from './plan.js';
 
 export const RODZAJE = { sprawdzian: { nazwa: 'Sprawdzian', bloki: 3 }, kartkowka: { nazwa: 'Kartkówka', bloki: 1 } };
@@ -12,6 +12,66 @@ const mala = (t) => t[0].toLowerCase() + t.slice(1);
 const jestNauka = (dane, k) => { const p = planDnia(dane, k); return !p.tylkoMinimum && p.os.some(blokNauki); };
 
 export const przedmioty = (dane) => dane.nauka?.szkola?.przedmioty || [];
+export const mowDzien = (k) => KIEDY[zKlucza(k).getDay()];
+
+// Lekcje danego dnia z planu lekcji. W przerwie, w dni wolne i bez planu w danych jest pusto.
+export function lekcjeDnia(dane, k) {
+  const lekcje = dane.nauka?.szkola?.lekcje?.[dzienTygodnia(k)];
+  if (!lekcje?.length) return [];
+  const p = planDnia(dane, k);
+  return p.rodzaj === 'szkola' && !p.tylkoMinimum ? lekcje.map((l) => ({ ...l, odMin: naMinuty(l.od), doMin: naMinuty(l.do) })) : [];
+}
+
+const ILE_SZUKAC = 60;
+export function nastepneLekcje(dane, od, przedmiot, ile = 1) {
+  const wynik = [];
+  for (let i = 1; i <= ILE_SZUKAC && wynik.length < ile; i++) {
+    const k = dodajDni(od, i), l = lekcjeDnia(dane, k).find((x) => x.przedmiot === przedmiot);
+    if (l) wynik.push({ klucz: k, od: l.od });
+  }
+  return wynik;
+}
+export function nastepnyDzienLekcji(dane, od) {
+  for (let i = 1; i <= ILE_SZUKAC; i++) if (lekcjeDnia(dane, dodajDni(od, i)).length) return dodajDni(od, i);
+  return null;
+}
+
+// Pozostałe przedmioty z planu lekcji, z których może być sprawdzian.
+export function innePrzedmioty(dane) {
+  const s = dane.nauka?.szkola || {}, pomin = [...(s.przedmioty || []), ...(s.bezSprawdzianow || [])];
+  return [...new Set(Object.values(s.lekcje || {}).flat().map((l) => l.przedmiot))].filter((p) => !pomin.includes(p)).sort((a, b) => a.localeCompare(b, 'pl'));
+}
+
+// Rozdziela przedmioty na dni z nauką tak, żeby każdy wypadł jak najbliżej przed swoją lekcją,
+// a żaden się nie powtórzył, dopóki reszta czeka.
+const pamiec = new WeakMap();
+export function tydzienNauki(dane) {
+  const s = dane.nauka?.szkola;
+  if (!s?.lekcje || !s.przedmioty?.length) return s?.tydzien || {};
+  if (pamiec.has(s)) return pamiec.get(s);
+  const dni = [...DNI.slice(1), DNI[0]].filter((d) => dane.tydzienSzkolny.dni[d].some(blokNauki));
+  const zaIle = (d, p) => { for (let i = 1; i <= 7; i++) if (s.lekcje[DNI[(DNI.indexOf(d) + i) % 7]]?.some((l) => l.przedmiot === p)) return i; return 8; };
+  let najlepszy = { koszt: Infinity, wybor: [] };
+  const szukaj = (i, wolne, wybor, koszt) => {
+    if (koszt >= najlepszy.koszt) return;
+    if (i === dni.length) { najlepszy = { koszt, wybor }; return; }
+    const pula = wolne.length ? wolne : s.przedmioty;
+    for (const p of pula) szukaj(i + 1, pula.filter((x) => x !== p), [...wybor, p], koszt + zaIle(dni[i], p) ** 2);
+  };
+  szukaj(0, s.przedmioty, [], 0);
+  const wynik = Object.fromEntries(dni.map((d, i) => [d, najlepszy.wybor[i]]));
+  pamiec.set(s, wynik);
+  return wynik;
+}
+
+// „chemia. Lekcja jutro o 10:00. Weź zeszyt”
+function opisZwykly(dane, k) {
+  const p = tydzienNauki(dane)[dzienTygodnia(k)];
+  if (!p) return null;
+  const [l] = nastepneLekcje(dane, k, p), dopisek = dane.nauka.szkola.dopiski?.[p];
+  const kiedy = l && l.klucz <= dodajDni(k, 6) && `Lekcja ${l.klucz === dodajDni(k, 1) ? 'jutro' : mowDzien(l.klucz)} o ${l.od}`;
+  return [mala(p), kiedy, dopisek].filter(Boolean).join('. ');
+}
 export const nadchodzace = (stan, dzis) => (stan.sprawdziany || []).filter((s) => s.data >= dzis)
   .sort((a, b) => a.data.localeCompare(b.data) || RODZAJE[b.rodzaj].bloki - RODZAJE[a.rodzaj].bloki);
 
@@ -51,8 +111,7 @@ export function przydzial(dane, stan, od) {
 export function zNauka(dane, stan, os, k) {
   if (!os.some(blokNauki)) return os;
   const s = stan.sprawdziany?.length ? przydzial(dane, stan, k).get(k) : null;
-  const zwykly = dane.nauka?.szkola?.tydzien?.[dzienTygodnia(k)];
-  if (!s && !zwykly) return os;
-  const opis = s && `${mala(s.przedmiot)}. ${RODZAJE[s.rodzaj].nazwa} ${KIEDY[zKlucza(s.data).getDay()]}${s.temat ? `: ${s.temat}` : ''}`;
-  return os.map((b) => (blokNauki(b) ? { ...b, co: `${b.co}: ${opis || mala(zwykly)}` } : b));
+  const opis = s ? `${mala(s.przedmiot)}. ${RODZAJE[s.rodzaj].nazwa} ${KIEDY[zKlucza(s.data).getDay()]}${s.temat ? `: ${s.temat}` : ''}` : opisZwykly(dane, k);
+  if (!opis) return os;
+  return os.map((b) => (blokNauki(b) ? { ...b, co: `${b.co}: ${opis}` } : b));
 }

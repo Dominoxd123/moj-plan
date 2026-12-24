@@ -1,12 +1,12 @@
 // Wszystko, co ekran Dziś ma do pokazania, bez HTML.
-import { DNI_KROTKIE, ileCzasu, ileDni, kluczDnia, minutaDnia, naGodzine, opisDaty, tydzien, zKlucza } from '../silnik/daty.js';
+import { DNI_KROTKIE, dodajDni, ileCzasu, ileDni, kluczDnia, minutaDnia, naGodzine, opisDaty, tydzien, zKlucza } from '../silnik/daty.js';
 import { odmiana } from '../silnik/liczby.js';
 import { czyTreningKlub, terazINastepne } from '../silnik/plan.js';
 import { OBSZARY, idZBloku, wynikDnia } from '../silnik/zadania.js';
 import { droga, licznikDni, licznikZDanych, metry, nazwaLicznika, seria, wczorajDoUzupelnienia } from '../silnik/postep.js';
 import { propozycje } from '../silnik/sloik.js';
 import { poraZamkniecia } from '../silnik/zamykanie.js';
-import { RODZAJE, nadchodzace, przydzial } from '../silnik/nauka.js';
+import { RODZAJE, lekcjeDnia, mowDzien, nadchodzace, nastepnyDzienLekcji, przydzial } from '../silnik/nauka.js';
 import { rutynaRano, rutynaWieczor } from '../silnik/rutyny.js';
 import { dzienZeStanu } from '../silnik/stan.js';
 
@@ -40,6 +40,24 @@ function sprawdziany(dane, stan, dzis) {
       nauka: za === 0 || za > 30 ? null : dni.filter(([, x]) => x.id === s.id).map(([k]) => k).sort(),
     };
   });
+}
+
+// Lekcje oglądanego dnia, a gdy dziś już się skończyły albo ich nie ma, to najbliższe.
+function lekcje(dane, klucz, dzis, minuta) {
+  let k = klucz, lista = lekcjeDnia(dane, k);
+  if (klucz === dzis && !(lista.length && minuta < lista.at(-1).doMin)) {
+    k = nastepnyDzienLekcji(dane, dzis);
+    if (!k || ileDni(dzis, k) > 4) return null;
+    lista = lekcjeDnia(dane, k);
+  }
+  if (!lista.length) return null;
+  const m = k === dzis ? minuta : -1;
+  const kiedy = k === dzis ? 'Dziś' : k === dodajDni(dzis, 1) ? 'Jutro' : mowDzien(k).replace(/^./, (l) => l.toUpperCase());
+  return {
+    kiedy, od: lista[0].od, do: lista.at(-1).do,
+    teraz: lista.find((l) => m >= l.odMin && m < l.doMin) || null, nastepna: lista.find((l) => l.odMin > m) || null,
+    lista: lista.map((l) => ({ ...l, kiedy: m >= l.doMin ? 'bylo' : m >= l.odMin ? 'teraz' : 'bedzie' })),
+  };
 }
 
 export function modelDzis({ dane, stan, teraz, klucz }) {
@@ -92,6 +110,7 @@ export function modelDzis({ dane, stan, teraz, klucz }) {
     droga: droga(metry(dane, stan)),
     sloik: stan.sloik, propozycje: propozycje(dane, stan, teraz),
     sprawdziany: klucz >= dzis ? sprawdziany(dane, stan, dzis) : null,
+    lekcje: klucz >= dzis ? lekcje(dane, klucz, dzis, minuta) : null,
     licznik: licznik && { nazwa: nazwaLicznika(dane), ...licznikDni(licznik.koniec, stan.potkniecia || [], teraz) },
     tydzien: tydzien(klucz).map((k) => {
       const d = stan.dni[k] ? wynikDnia(dane, stan, k) : null;

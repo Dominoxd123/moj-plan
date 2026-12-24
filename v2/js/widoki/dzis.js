@@ -93,10 +93,12 @@ const sloik = (m) => {
 };
 
 const krotkiDzien = (k) => { const d = zKlucza(k); return `${DNI_KROTKIE[d.getDay()].toLowerCase()} ${d.getDate()}`; };
-const sprawdziany = (m) => {
+const lekcje = (l, otwarte) => (!l ? '' : `<details class="kroki lekcje" data-szczegoly="lekcje" ${otwarte.has('lekcje') ? 'open' : ''}><summary><span><small>${l.kiedy}, ${l.od}–${l.do}</small><b>${l.teraz ? `Teraz: ${esc(l.teraz.przedmiot)}` : l.nastepna ? `${l.lista[0].od === l.nastepna.od ? 'Na początek' : 'Następna'}: ${esc(l.nastepna.przedmiot)}` : 'Lekcje'}</b>${l.teraz ? `<small>do ${l.teraz.do}${l.nastepna ? `, potem: ${esc(l.nastepna.przedmiot)}` : ', potem koniec'}</small>` : ''}</span>${ikona('strzalka')}</summary>
+    <ol>${l.lista.map((x) => `<li class="${x.kiedy}"><time>${x.od}</time><span>${esc(x.przedmiot)}</span></li>`).join('')}</ol></details>`);
+const szkola = (m, otwarte) => {
   if (!m.sprawdziany) return '';
   const nauka = (s) => (!s.nauka ? '' : s.nauka.length ? `Nauka: ${s.nauka.map(krotkiDzien).join(', ')}` : 'Przed tym dniem nie ma już bloku nauki w planie.');
-  return `<section class="karta sprawdziany"><div class="tytul"><h2>Sprawdziany</h2><button class="przycisk" data-akcja="sprawdzian">Dodaj</button></div>
+  return `<section class="karta sprawdziany"><div class="tytul"><h2>Szkoła</h2><button class="przycisk" data-akcja="sprawdzian">Dodaj sprawdzian</button></div>${lekcje(m.lekcje, otwarte)}
     ${m.sprawdziany.length ? m.sprawdziany.map((s) => `<button class="termin" data-akcja="sprawdzian" data-id="${s.id}"><span><b>${esc(s.przedmiot)}</b><small>${s.nazwaRodzaju}, ${s.dzien}${s.temat ? `: ${esc(s.temat)}` : ''}</small>${nauka(s) ? `<small>${nauka(s)}</small>` : ''}</span><i>${s.za}</i></button>`).join('')
     : '<p class="podpis">Dodaj kartkówkę albo sprawdzian, a nauka w planie sama się do nich ustawi.</p>'}</section>`;
 };
@@ -110,7 +112,7 @@ export const ekranDzis = (m, otwarte) => `${nawigacja()}
 <main class="b">${scena(m)}
   <div class="tresc">${zaproszenie(m)}${m.pierwszeDni ? obszary(m) : ''}<section class="tydzien-pole">${pasekTygodnia(m)}</section>
   ${wstega(m)}
-  <div class="kolumny ${m.pierwszeDni ? 'dwie' : ''}"><div>${dalej(m, otwarte)}${sprawdziany(m)}${przelaczniki(m)}${stopkaDnia(m)}</div>${m.pierwszeDni ? '' : `<div class="najpierw">${obszary(m)}</div>`}
+  <div class="kolumny ${m.pierwszeDni ? 'dwie' : ''}"><div>${dalej(m, otwarte)}${szkola(m, otwarte)}${przelaczniki(m)}${stopkaDnia(m)}</div>${m.pierwszeDni ? '' : `<div class="najpierw">${obszary(m)}</div>`}
     <div><section class="karta"><h2>Rutyny na ${m.czyDzis ? 'dziś' : 'ten dzień'}</h2>${rutyna(m.rano, otwarte.has('rano'))}${rutyna(m.wieczor, otwarte.has('wieczor'))}</section>
     ${m.pierwszeDni || m.przyszly ? '' : `<section class="karta"><h2>Szybkie wpisy</h2>${wpisy(m)}</section>`}${sloik(m)}</div></div></div>
 </main>`;

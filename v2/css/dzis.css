@@ -107,6 +107,13 @@
 
 /* Sprawdziany */
 .sprawdziany .tytul { margin-bottom: 6px; }
+.lekcje { margin: 6px 0 4px; }
+.kroki.lekcje ol { gap: 0; padding-bottom: 8px; }
+.kroki.lekcje li::before { content: none; }
+.kroki.lekcje li { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 10px; padding: 5px 0; font-variant-numeric: tabular-nums; }
+.lekcje li time, .lekcje li.bylo { color: var(--cichy); }
+.lekcje li.teraz { font-weight: 600; }
+.lekcje li.teraz time { color: inherit; }
 .termin { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; min-height: 56px; padding: 10px 0; text-align: left; border-top: 1px solid var(--linia); }
 .termin span { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
 .termin b { font-weight: 600; }

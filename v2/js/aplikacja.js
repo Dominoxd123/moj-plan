@@ -4,7 +4,7 @@ import { dzienDoZmiany, przelacz, zapiszWpis } from './silnik/stan.js';
 import { zadaniaDnia } from './silnik/zadania.js';
 import { czyTreningKlub, planDnia } from './silnik/plan.js';
 import { godzinyTreningu, wstawTrening } from './silnik/trening.js';
-import { przedmioty, usunSprawdzian, zapiszSprawdzian } from './silnik/nauka.js';
+import { innePrzedmioty, nastepneLekcje, przedmioty, usunSprawdzian, zapiszSprawdzian } from './silnik/nauka.js';
 import { SZCZYTY, domknijMinione, droga, metry, seria, zamknijDzien } from './silnik/postep.js';
 import { poraZamkniecia, przymierz, zgadnij } from './silnik/zamykanie.js';
 import { pomin, propozycje, ratunek, wrzuc, wyjmij, wylosuj } from './silnik/sloik.js';
@@ -131,6 +131,14 @@ function dodajTrening(godziny) {
   schowajOkno();
   zmien();
   powiedz('Trening dodany. Plan i rutyna wieczorna zmienione.');
+}
+
+// Po wyborze przedmiotu okno samo podpowiada dni, w które jest ta lekcja.
+function ustawTerminy() {
+  const p = o.przedmiot === INNY ? o.inny.trim() : o.przedmiot, bylZLekcji = o.terminy.some((t) => t.klucz === o.data);
+  o.terminy = p ? nastepneLekcje(dane, o.dzis, p, 4) : [];
+  if (bylZLekcji && !o.terminy.some((t) => t.klucz === o.data)) o.data = '';
+  rysujOkno();
 }
 
 function zamienNa(id) {
@@ -271,10 +279,12 @@ const akcje = {
 
   sprawdzian: (b) => {
     const s = (stan.sprawdziany || []).find((x) => x.id === b.dataset.id), lista = przedmioty(dane), znany = !s || lista.includes(s.przedmiot);
-    otworz({ rodzaj: 'sprawdzian', id: s?.id || '', typ: s?.rodzaj || 'sprawdzian', przedmiot: s ? (znany ? s.przedmiot : INNY) : '', inny: znany ? '' : s.przedmiot, data: s?.data || '', temat: s?.temat || '', przedmioty: lista, dzis: kluczDnia(zegar()) });
+    otworz({ rodzaj: 'sprawdzian', id: s?.id || '', typ: s?.rodzaj || 'sprawdzian', przedmiot: s ? (znany ? s.przedmiot : INNY) : '', inny: znany ? '' : s.przedmiot, data: s?.data || '', temat: s?.temat || '', przedmioty: lista, inne: innePrzedmioty(dane), dzis: kluczDnia(zegar()), terminy: s ? nastepneLekcje(dane, kluczDnia(zegar()), s.przedmiot, 4) : [] });
   },
   rodzajSprawdzianu: (b) => { o.typ = b.dataset.v; rysujOkno(); },
-  przedmiot: (b) => { o.przedmiot = b.dataset.v; rysujOkno(); if (o.przedmiot === INNY) okno.querySelector('#w-sp-inny').focus(); },
+  przedmiot: (b) => { o.przedmiot = b.dataset.v; ustawTerminy(); if (o.przedmiot === INNY && !o.inne.length) okno.querySelector('#w-sp-inny').focus(); },
+  innyPrzedmiot: (b) => { o.inny = b.dataset.v; ustawTerminy(); },
+  terminLekcji: (b) => { o.data = b.dataset.v; rysujOkno(); },
   zapiszSprawdzian: () => {
     if (o.data < o.dzis) { powiedz('Ta data już minęła.'); return; }
     if (!zapiszSprawdzian(stan, { id: o.id, data: o.data, rodzaj: o.typ, przedmiot: o.przedmiot === INNY ? o.inny : o.przedmiot, temat: o.temat })) { powiedz('Wpisz przedmiot i datę.'); return; }

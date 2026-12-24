@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { przyklad } from './przyklad.js';
-import { nadchodzace, przydzial, usunSprawdzian, zapiszSprawdzian } from '../js/silnik/nauka.js';
+import { innePrzedmioty, lekcjeDnia, nadchodzace, nastepneLekcje, nastepnyDzienLekcji, przydzial, tydzienNauki, usunSprawdzian, zapiszSprawdzian } from '../js/silnik/nauka.js';
+import { modelDzis } from '../js/widoki/dzis-model.js';
 import { eksportuj, wczytajPlik } from '../js/silnik/import.js';
 import { pustyStan, uzupelnijStan } from '../js/silnik/stan.js';
 import { bledyOsi } from '../js/silnik/plan.js';
@@ -60,4 +61,49 @@ test('zapis, poprawka, usunięcie i kopia', () => {
   assert.equal(nauka(stary, '2030-01-14'), 'Nauka szkolna: chemia');
   assert.deepEqual(uzupelnijStan(stary).sprawdziany, []);
   assert.deepEqual(bledyOsi(zadaniaDnia(dane, stary, '2030-01-14').plan.os), []);
+});
+
+/* Plan lekcji */
+const zLekcjami = () => {
+  const d = przyklad(), l = (od, doo, przedmiot) => ({ od, do: doo, przedmiot });
+  d.nauka.szkola = {
+    przedmioty: ['Chemia', 'Historia', 'Muzyka'], bezSprawdzianow: ['Basen'], dopiski: { Muzyka: 'Weź nuty' },
+    lekcje: {
+      pon: [l('10:00', '10:50', 'Plastyka'), l('11:00', '14:00', 'Historia')], wt: [l('10:00', '14:00', 'Chemia')], sr: [l('10:00', '14:00', 'Muzyka')],
+      czw: [l('10:00', '14:00', 'Historia')], pt: [l('10:00', '12:00', 'Basen'), l('12:00', '14:00', 'Chemia')],
+    },
+  };
+  return d;
+};
+
+test('każdy przedmiot wypada dzień przed swoją lekcją', () => {
+  const d = zLekcjami(), s = stanZ();
+  assert.deepEqual(tydzienNauki(d), { pon: 'Chemia', wt: 'Muzyka', sr: 'Historia', czw: 'Chemia', pt: 'Historia' });
+  const co = (k) => zadaniaDnia(d, s, k).plan.os.find((b) => b.obszar === 'szkola' && b.typ === 'elastyczne').co;
+  assert.equal(co('2030-01-14'), 'Nauka szkolna: chemia. Lekcja jutro o 10:00');
+  assert.equal(co('2030-01-15'), 'Nauka szkolna: muzyka. Lekcja jutro o 10:00. Weź nuty');
+  assert.equal(co('2030-01-18'), 'Nauka szkolna: historia. Lekcja w poniedziałek o 11:00');
+  zapiszSprawdzian(s, { rodzaj: 'kartkowka', przedmiot: 'Plastyka', data: '2030-01-16' });
+  assert.equal(co('2030-01-15'), 'Nauka szkolna: plastyka. Kartkówka w środę');
+});
+
+test('lekcje dnia, najbliższe terminy i pozostałe przedmioty', () => {
+  const d = zLekcjami();
+  assert.deepEqual(lekcjeDnia(d, '2030-01-14').map((x) => [x.przedmiot, x.odMin]), [['Plastyka', 600], ['Historia', 660]]);
+  assert.deepEqual([lekcjeDnia(d, '2030-01-19'), lekcjeDnia(d, '2030-02-04'), lekcjeDnia(dane, '2030-01-14')], [[], [], []]);
+  assert.deepEqual(nastepneLekcje(d, '2030-01-14', 'Historia', 3).map((x) => x.klucz), ['2030-01-17', '2030-01-21', '2030-01-24']);
+  // Przerwa trwa od 1 do 14 lutego, więc następna lekcja jest dopiero po niej
+  assert.deepEqual(nastepneLekcje(d, '2030-01-31', 'Chemia'), [{ klucz: '2030-02-15', od: '12:00' }]);
+  assert.deepEqual([nastepnyDzienLekcji(d, '2030-01-18'), nastepnyDzienLekcji(dane, '2030-01-18')], ['2030-01-21', null]);
+  assert.deepEqual([innePrzedmioty(d), innePrzedmioty(dane)], [['Plastyka'], []]);
+});
+
+test('karta szkoły: teraz, następna, a po lekcjach następny dzień', () => {
+  const d = zLekcjami(), s = stanZ();
+  const karta = (dz, g, m = 0, klucz = null) => { const t = new Date(2030, 0, dz, g, m); return modelDzis({ dane: d, stan: s, teraz: t, klucz: klucz || `2030-01-${dz}` }).lekcje; };
+  const rano = karta(14, 9), wTrakcie = karta(14, 10, 30), po = karta(14, 14), piatek = karta(18, 15);
+  assert.deepEqual([rano.kiedy, rano.teraz, rano.nastepna.przedmiot], ['Dziś', null, 'Plastyka']);
+  assert.deepEqual([wTrakcie.teraz.przedmiot, wTrakcie.nastepna.przedmiot, wTrakcie.lista.map((x) => x.kiedy)], ['Plastyka', 'Historia', ['teraz', 'bedzie']]);
+  assert.deepEqual([po.kiedy, po.od, piatek.kiedy], ['Jutro', '10:00', 'W poniedziałek']);
+  assert.equal(karta(14, 9, 0, '2030-01-19'), null);
 });

@@ -140,6 +140,10 @@ dialog header .okragly { margin: -6px -8px 0 0; }
 .wybor.maly button { font: 500 15.5px/1.2 var(--tekst); min-height: 46px; }
 .wybor.dwa { grid-template-columns: 1fr 1fr; }
 .wybor.przedmioty { grid-template-columns: 1fr 1fr 1fr; }
+.wybor.przedmioty.inne { grid-template-columns: 1fr 1fr; }
+.wybor.cztery { grid-template-columns: repeat(4, 1fr); }
+.wybor.cztery button { padding: 6px 2px; }
+.terminy { display: grid; gap: 6px; }
 .wybor.przedmioty button { padding: 6px 4px; min-width: 0; overflow-wrap: anywhere; }
 .przyciski { display: flex; flex-wrap: wrap; gap: 8px; }
 .blad:empty { display: none; }
