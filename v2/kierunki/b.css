@@ -1,0 +1,157 @@
+:root {
+  color-scheme: light;
+  --tlo: #e6dcc9; --tlo-karty: #fcf9f2; --tlo-pola: #fffdf9;
+  --atrament: #14264a; --cichy: #59617a; --linia: #e0d5c1; --linia-mocna: #a8a79f;
+  --mosiadz: #b0803a; --mosiadz-tekst: #83561c; --mosiadz-pole: #f0dfba; --na-mosiadzu: #4d3310;
+  --zielony: #35634a; --scena: #14264a; --scena-2: #1e3661; --na-scenie: #f6efdf; --na-scenie-cichy: #b9c4da;
+  --drewno: #7b5532; --drewno-2: #553719;
+  --b-stale: #14264a; --b-elastyczne: #5d74a6; --b-posilek: #c79a52; --b-rutyna: #b7a483; --b-wolne: #a9c4ad; --b-dojazd: #8d93a3; --b-zapas: #d9ccb3;
+  --tytul: "Newsreader", Georgia, serif; --tekst: "Instrument Sans", system-ui, sans-serif;
+  --rog: 12px; --rog-kratki: 50%; --rog-okna: 22px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-motyw="jasny"]) {
+  color-scheme: dark;
+  --tlo: #0d1830; --tlo-karty: #17264a; --tlo-pola: #122040;
+  --atrament: #f3ecdc; --cichy: #b0bad0; --linia: #2b3d66; --linia-mocna: #6d7ea6;
+  --mosiadz: #d8ab62; --mosiadz-tekst: #e3bc79; --mosiadz-pole: #6a4d22; --na-mosiadzu: #fbecca;
+  --zielony: #8fc3a3; --scena: #14264a; --scena-2: #213a68;
+  --b-stale: #f3ecdc; --na-bloku: #0c1730; --b-elastyczne: #8ba2d0; --b-posilek: #c99b52; --b-rutyna: #8f8064; --b-wolne: #76a388; --b-dojazd: #7d88a3; --b-zapas: #33456e;
+} }
+:root[data-motyw="ciemny"] {
+  color-scheme: dark;
+  --tlo: #0d1830; --tlo-karty: #17264a; --tlo-pola: #122040;
+  --atrament: #f3ecdc; --cichy: #b0bad0; --linia: #2b3d66; --linia-mocna: #6d7ea6;
+  --mosiadz: #d8ab62; --mosiadz-tekst: #e3bc79; --mosiadz-pole: #6a4d22; --na-mosiadzu: #fbecca;
+  --zielony: #8fc3a3; --scena: #14264a; --scena-2: #213a68;
+  --b-stale: #f3ecdc; --na-bloku: #0c1730; --b-elastyczne: #8ba2d0; --b-posilek: #c99b52; --b-rutyna: #8f8064; --b-wolne: #76a388; --b-dojazd: #7d88a3; --b-zapas: #33456e;
+}
+.b h1 { font-size: 34px; letter-spacing: -.02em; font-weight: 400; }
+.b h2 { font-size: 24px; letter-spacing: -.01em; }
+.podpis { color: var(--cichy); font-size: 14.5px; }
+
+/* Scena */
+.scena { position: relative; background: radial-gradient(120% 80% at 30% 20%, var(--scena-2), var(--scena) 70%); color: var(--na-scenie); padding: calc(18px + env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) 0 max(18px, env(safe-area-inset-left)); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 8px; }
+.powitanie { grid-column: 1 / -1; }
+.powitanie > p, .wynik > p, .fakty dt { color: var(--na-scenie-cichy); }
+.chwila { margin-top: 14px; }
+.chwila h2 { font-weight: 400; font-size: 26px; }
+.chwila p { color: var(--na-scenie-cichy); }
+.scena .pasek { display: block; height: 4px; border-radius: 2px; background: rgb(255 255 255 / .16); overflow: hidden; }
+.scena .pasek i { display: block; height: 100%; background: #dcae62; border-radius: 2px; transition: width .6s; }
+.chwila .pasek { margin: 8px 0 10px; max-width: 320px; }
+.wyjscie { display: flex; align-items: center; gap: 8px; }
+.wyjscie b { color: var(--na-scenie); font-weight: 600; }
+.cokol { grid-column: 1; position: relative; height: 290px; margin: 6px -14px 0 -14px; }
+.cokol [data-robot] { position: absolute; inset: 0 0 18px; }
+.polka { position: absolute; left: -18px; right: -100vw; bottom: 0; height: 18px; background: linear-gradient(#a37747, var(--drewno) 3px, var(--drewno-2)); }
+.scena { overflow: hidden; }
+.wynik { grid-column: 2; align-self: center; padding-bottom: 18px; }
+.procent { font: 400 82px/.86 var(--tytul); letter-spacing: -.05em; color: var(--na-scenie) !important; font-variant-numeric: lining-nums; }
+.procent i { font-style: normal; font-size: .46em; margin-left: 3px; }
+.wynik ul { margin-top: 14px; display: grid; gap: 9px; }
+.wynik li { display: grid; grid-template-columns: 1fr auto; gap: 3px 8px; font-size: 14.5px; }
+.wynik li .pasek { grid-column: 1 / -1; grid-row: 2; }
+.wynik li b { font-weight: 500; color: var(--na-scenie-cichy); font-variant-numeric: tabular-nums; }
+.wynik li.pelny .pasek i { background: #9fceb0; }
+.wynik li.pelny b { color: #b5dcc2; }
+.fakty { grid-column: 1 / -1; position: relative; margin: 0 -18px; padding: 12px 18px; display: grid; grid-template-columns: auto auto auto; justify-content: space-between; gap: 12px; background: var(--scena); }
+.fakty dt { font-size: 13.5px; }
+.fakty dd { margin: 0; font: 500 20px/1.2 var(--tytul); font-variant-numeric: lining-nums; }
+
+.tresc { padding: 14px max(14px, env(safe-area-inset-right)) 20px max(14px, env(safe-area-inset-left)); display: grid; gap: 14px; }
+.karta, .wstega, .tydzien-pole { background: var(--tlo-karty); border-radius: 18px; padding: 18px; min-width: 0; }
+.tydzien-pole { padding: 8px 8px; }
+.tydzien button { border-radius: 12px; }
+.tydzien [aria-pressed="true"] { background: var(--atrament); color: var(--tlo-karty); }
+.tydzien [aria-pressed="true"] .kolo b { color: inherit; }
+.tydzien [aria-pressed="true"] .pierscien { stroke: color-mix(in srgb, var(--tlo-karty) 30%, transparent); }
+.tydzien [aria-pressed="true"] .pelne { stroke: #dcae62; }
+.kolumny, .kolumny > div { display: grid; gap: 14px; align-content: start; min-width: 0; }
+.tytul { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+/* Wstęga dnia: szerokość to prawdziwy czas */
+.tasma { margin-top: 26px; }
+.bloki-dnia { position: relative; height: 62px; }
+.bloki-dnia .blok { position: absolute; top: 0; bottom: 0; box-shadow: inset -1.5px 0 var(--tlo-karty); display: flex; align-items: center; padding: 0 7px; overflow: hidden; }
+.bloki-dnia .blok:first-child { border-radius: 10px 0 0 10px; }
+.bloki-dnia .blok:nth-last-child(1 of .blok) { border-radius: 0 10px 10px 0; }
+.bloki-dnia .blok b { display: none; font-weight: 500; font-size: 14px; line-height: 1.15; }
+.blok.stale { background: var(--b-stale); color: var(--tlo-karty); }
+.blok.elastyczne { background: var(--b-elastyczne); color: var(--na-bloku, #fff); }
+.blok.posilek { background: var(--b-posilek); }
+.blok.rutyna { background: var(--b-rutyna); }
+.blok.wolne { background: var(--b-wolne); color: #0c1730; }
+.blok.dojazd { background: repeating-linear-gradient(90deg, var(--b-dojazd) 0 5px, transparent 5px 8px); }
+.blok.zapas { background: var(--b-zapas); }
+.blok.opoznienie { background: repeating-linear-gradient(45deg, var(--mosiadz) 0 4px, var(--mosiadz-pole) 4px 8px); }
+.bloki-dnia .bylo::before { content: ""; position: absolute; inset: 0 1.5px 0 0; background: var(--tlo-karty); opacity: .66; }
+.bloki-dnia .bylo b { position: relative; color: var(--atrament); }
+.igla { position: absolute; top: -7px; bottom: -5px; width: 2.5px; margin-left: -1px; background: var(--mosiadz-tekst); font-style: normal; }
+.igla b { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); font: 600 14px/1.3 var(--tekst); color: var(--mosiadz-tekst); }
+.godziny { position: relative; height: 24px; margin-top: 7px; font-size: 13.5px; color: var(--cichy); font-variant-numeric: tabular-nums; }
+.godziny span { position: absolute; transform: translateX(-50%); }
+.legenda { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13.5px; color: var(--cichy); }
+.legenda span { display: inline-flex; align-items: center; gap: 6px; }
+.legenda .blok { width: 14px; height: 10px; border-radius: 3px; }
+
+.dalej { margin-top: 6px; }
+.dalej li { display: grid; grid-template-columns: 46px 6px minmax(0, 1fr) auto; gap: 10px; padding: 10px 0; border-top: 1px solid var(--linia); align-items: baseline; }
+.dalej li:first-child { border-top: 0; }
+.dalej time { font: 500 18px/1.2 var(--tytul); font-variant-numeric: lining-nums tabular-nums; }
+.dalej .blok { align-self: stretch; border-radius: 3px; }
+.dalej .blok.dojazd { background: repeating-linear-gradient(var(--b-dojazd) 0 5px, transparent 5px 8px); }
+.dalej span { display: grid; }
+.dalej b { font-weight: 500; }
+.karta > details:not(.kroki) > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 500; border-top: 1px solid var(--linia); color: var(--mosiadz-tekst); }
+
+.obszary > div > div + div { margin-top: 12px; }
+.obszary h3 { display: flex; justify-content: space-between; align-items: baseline; font-size: 19px; padding: 10px 0 6px; border-bottom: 1.5px solid var(--atrament); }
+.obszary h3 small { font-family: var(--tekst); }
+.wiersz + .wiersz, .kroki + .kroki { border-top: 1px solid var(--linia); }
+.trzy .wiersz { min-height: 60px; font-size: 18px; }
+.trzy .podpis { margin: 6px 0; }
+.karta .wpisy { margin-top: 12px; }
+
+.kropki { display: flex; gap: 6px; }
+.kropki i { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--linia-mocna); }
+.kropki .pelna { background: var(--zielony); border-color: var(--zielony); }
+.kafle { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.kafle button { display: grid; align-content: space-between; gap: 8px; min-height: 84px; padding: 12px; border: 1px solid var(--linia-mocna); border-radius: 12px; line-height: 1.25; }
+.kafle [aria-pressed="true"] { background: var(--zielony); border-color: var(--zielony); color: var(--tlo-karty); }
+.kafle [aria-pressed="true"] small { color: inherit; }
+
+@media (min-width: 640px) { .bloki-dnia .blok b { display: block; } }
+@media (min-width: 1024px) {
+  #aplikacja { display: grid; grid-template-columns: 204px minmax(0, 1fr); min-height: 100vh; }
+  .menu { position: sticky; top: 0; height: 100vh; background: var(--tlo-karty); padding: 28px 14px; display: grid; align-content: start; gap: 4px; }
+  .menu button { display: flex; align-items: center; justify-content: flex-start; gap: 12px; padding: 0 14px; min-height: 48px; font-size: 16px; border-radius: 12px; }
+  .menu [aria-current] { background: var(--atrament); color: var(--tlo-karty); }
+  .scena { grid-template-columns: minmax(0, 1.15fr) 340px minmax(0, 1fr); grid-template-rows: minmax(370px, auto) auto; column-gap: 32px; padding: 0 40px; }
+  .powitanie { grid-column: 1; padding: 34px 0 44px; }
+  .b h1 { font-size: 40px; }
+  .powitanie > p { font-size: 18px; margin-top: 4px; }
+  .chwila { margin-top: 38px; }
+  .chwila h2 { font-size: 32px; }
+  .chwila p { font-size: 17px; }
+  .cokol { grid-column: 2; height: auto; margin: 0; }
+  .cokol [data-robot] { inset: 10px -20px 20px; }
+  .polka { left: -100vw; height: 20px; }
+  .wynik { grid-column: 3; padding: 26px 0 44px; }
+  .procent { font-size: 116px; }
+  .wynik li { grid-template-columns: 74px 1fr 48px; align-items: center; font-size: 16px; }
+  .wynik li .pasek { grid-column: auto; grid-row: auto; }
+  .wynik li b { text-align: right; }
+  .fakty { margin: 0 -40px; padding: 12px 40px; justify-content: start; gap: 56px; }
+  .fakty div { display: flex; align-items: baseline; gap: 10px; }
+  .fakty dt { font-size: 15px; }
+  .tresc { padding: 18px 28px 32px; gap: 18px; grid-template-columns: minmax(0, 1fr); max-width: 1500px; }
+  .kolumny { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .kolumny > div { gap: 18px; }
+  .tydzien-pole { order: 1; }
+  .kolumny { order: 2; }
+  .wstega { padding: 16px 20px; }
+  .tasma { margin-top: 32px; }
+  .bloki-dnia { height: 58px; }
+  .legenda { margin-top: 2px; }
+}
+@media (max-width: 639px) { .godziny .gesta { display: none; } .legenda { margin-top: 2px; } }

@@ -38,7 +38,7 @@ export function faza(stan, k) {
   return { pierwszeDni: true, obszary: [], zaliczone: zaliczoneDo(dodajDni(k, 1)) };
 }
 
-function idZBloku(b) {
+export function idZBloku(b) {
   switch (b.obszar) {
     case 'trening': return b.typ === 'stale' ? 'trening' : /w domu/i.test(b.co) ? 'treningDom' : 'mobilnosc';
     case 'trading': return 'trading';
@@ -88,8 +88,8 @@ export function zadaniaDnia(dane, stan, k) {
     if (id) dodaj({ id, nazwa: NAZWY[id] || bezNawiasu(b.co), obszar: OBSZAR_ZADANIA[id], od: b.od });
   }
   for (const s of plan.stale) {
-    const id = s.obszar === 'glowa' ? 'przeglad' : /^dom/i.test(s.co) ? 'treningDom' : 'trening';
-    dodaj({ id, nazwa: id === 'treningDom' ? s.co.replace(/^dom/i, 'Trening w domu') : id === 'trening' ? 'Trening' : s.co, obszar: OBSZAR_ZADANIA[id], od: s.od });
+    const id = s.obszar === 'glowa' ? 'przeglad' : /w domu/i.test(s.co) ? 'treningDom' : 'trening';
+    dodaj({ id, nazwa: s.co, obszar: OBSZAR_ZADANIA[id], od: s.od });
   }
   if (plan.rodzaj === 'szkola') {
     const slowo = dane.tydzienSzkolny.dodatkiBezGodziny?.find((t) => /słowo/i.test(t));

@@ -1,0 +1,33 @@
+/* Robot w kierunku A: rysunek techniczny */
+.rysunek { display: block; width: 100%; height: auto; overflow: visible; }
+.rysunek path, .rysunek circle, .rysunek rect { vector-effect: non-scaling-stroke; }
+.rysunek .f { fill: var(--arkusz); stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; }
+.rysunek .c { fill: none; stroke: currentColor; stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; }
+.rysunek .c.gr { stroke-width: 2; }
+.rysunek .kr { stroke: currentColor; stroke-width: 1; }
+.rysunek .f.kresk { fill: url(#kreska); }
+.zgaszona { color: var(--linia-cicha); }
+.zgaszona .f { stroke-width: 1; stroke-dasharray: 4 3; }
+.zgaszona .c, .zgaszona .kresk { opacity: .7; }
+.zapalona { color: var(--atrament); }
+.zapalona .f { fill: var(--laserunek); }
+.zapalona .f.g { fill: var(--laserunek-2); }
+.zapalona .f.mos { fill: var(--mosiadz-pole); }
+.zapalona .f.kresk { fill: url(#kreska); }
+.rysunek .os { stroke: var(--mosiadz); stroke-width: 1; stroke-dasharray: 14 4 2 4; fill: none; opacity: .75; }
+.rysunek .ziemia { stroke: var(--atrament); stroke-width: 2; fill: none; }
+.oko { color: var(--atrament); }
+.rysunek .powieka { fill: var(--arkusz); stroke: currentColor; stroke-width: 1.5; }
+.rysunek .teczowka { fill: var(--mosiadz); stroke: var(--atrament); stroke-width: 1.5; }
+.rysunek .zrenica { fill: var(--atrament); }
+.rysunek .blysk { fill: var(--arkusz); }
+.rysunek .otwarte { visibility: hidden; }
+.rysunek.obudzony .otwarte { visibility: visible; }
+.rysunek.obudzony .zamkniete { visibility: hidden; animation: mrug 6s 1.2s infinite steps(1); }
+@keyframes mrug { 0%, 100% { visibility: hidden; } 96% { visibility: visible; } 98.5% { visibility: hidden; } }
+.odnosnik path { fill: none; stroke: var(--atrament); stroke-width: 1; }
+.odnosnik circle { fill: var(--mosiadz); stroke: var(--arkusz); stroke-width: 1.5; }
+.odnosnik text { fill: var(--atrament); font: 500 20px/1 var(--tytul); }
+.odnosnik .ile { font: 400 18px/1 var(--tekst); fill: var(--cichy); }
+.odnosnik.pelny .ile { fill: var(--zielony); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .rysunek.obudzony .zamkniete { animation: none; } }

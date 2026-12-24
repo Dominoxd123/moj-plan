@@ -7,7 +7,11 @@ const godziny = (tekst) => {
   return m ? naMinuty(m[1]) : null;
 };
 
-// Klucz „2027-01-01” to dzień, a „2027-02/03” to zakres miesięcy.
+// „klub 11:00” -> „Trening w klubie”, „dom: A” -> „Trening w domu: A”
+const nazwaStalego = (wpis) => wpis.replace(/\s*\d{1,2}:\d{2}/, '')
+  .replace(/^klub/i, 'Trening w klubie').replace(/^dom/i, 'Trening w domu').replace(/^./, (l) => l.toUpperCase());
+
+// Klucz „2030-01-01” to dzień, a „2030-05/06” to zakres miesięcy.
 function dzienSpecjalny(dane, k) {
   const s = dane.dniSpecjalne || {};
   if (s[k]) return { opis: s[k], zakres: false };
@@ -36,7 +40,7 @@ export function planDnia(dane, k) {
     const stale = specjalny
       ? (/trening/i.test(specjalny.opis) ? [{ co: 'Trening', od: null, obszar: 'trening' }] : [])
       : [{
-        co: wpis.replace(/\s*\d{1,2}:\d{2}/, '').replace(/^./, (l) => l.toUpperCase()),
+        co: nazwaStalego(wpis),
         od: godziny(wpis),
         obszar: /przegląd/i.test(wpis) ? 'glowa' : 'trening',
       }];

@@ -1,0 +1,33 @@
+/* Robot w kierunku B: przedmiot z kości słoniowej i mosiądzu na granatowej scenie */
+.obiekt { display: block; width: 100%; height: 100%; overflow: visible; }
+.obiekt .k1 { fill: url(#kosc); }
+.obiekt .m1 { fill: url(#mos); }
+.obiekt .m2 { fill: url(#mos); stroke: #6b451c; stroke-width: .6; }
+.obiekt .mk { fill: url(#mosPion); }
+.obiekt .ci { fill: #6b4d24; opacity: .26; }
+.obiekt .ci2 { fill: #6b4d24; opacity: .34; }
+.obiekt .cn { fill: none; stroke: #8a6a3c; stroke-width: 1.3; opacity: .6; stroke-linecap: round; }
+.obiekt .sw { fill: none; stroke: #fff; stroke-width: 3.5; opacity: .75; stroke-linecap: round; }
+.obiekt .sw2 { fill: #fff; opacity: .6; }
+.obiekt .bl { fill: #fff; opacity: .8; }
+.obiekt .ot { fill: #101d36; }
+.obiekt .kr1 { stroke: #d9ab5c; stroke-width: 3; fill: none; stroke-linecap: round; }
+.obiekt .zar { stroke: #ffd98a; stroke-width: 2.4; fill: none; stroke-linecap: round; }
+.obiekt .zgaszona .k1 { fill: url(#metal2); }
+.obiekt .zgaszona :is(.m1, .m2, .mk) { fill: url(#metal); stroke: none; }
+.obiekt .zgaszona :is(.ci, .ci2) { fill: #0a1428; opacity: .3; }
+.obiekt .zgaszona .cn { stroke: #6f87b5; opacity: .4; }
+.obiekt .zgaszona .sw { stroke: #8fa5cf; opacity: .3; stroke-width: 2; }
+.obiekt .zgaszona .sw2 { fill: #8fa5cf; opacity: .22; }
+.obiekt .zgaszona .bl { opacity: .15; }
+.obiekt .zgaszona .ot { fill: #0e1a32; }
+.obiekt .zgaszona :is(.kr1, .zar) { stroke: #4a618f; }
+.obiekt .powieka { fill: #2f456f; stroke: #7f96c4; stroke-width: 2; transition: transform .5s ease; transform: translateY(0); }
+.obiekt.twarz .powieka { fill: #d3bd92; stroke: #5f431d; }
+.obiekt .swiatlo { fill: url(#zarowka); }
+.obiekt .teczowka { fill: #ffce73; }
+.obiekt .zrenica { fill: #14233f; }
+.obiekt .blysk { fill: #fff; }
+.obiekt.obudzony .powieka { transform: translateY(-31px); animation: mrug-b 6s 1.4s infinite; }
+@keyframes mrug-b { 0%, 94%, 100% { transform: translateY(-31px); } 97% { transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .obiekt .powieka { transition: none; } .obiekt.obudzony .powieka { animation: none; } }

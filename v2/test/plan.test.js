@@ -66,6 +66,8 @@ test('przerwa, dzień specjalny i nieznane godziny', () => {
   const p = planDnia(dane, '2030-02-04');
   assert.equal(p.rodzaj, 'przerwa');
   assert.deepEqual([p.cel, p.najwyzej, p.stale[0].od], [4, 6, 660]);
+  assert.equal(p.stale[0].co, 'Trening w klubie');
+  assert.equal(planDnia(dane, '2030-02-07').stale[0].co, 'Trening w domu: A');
   assert.equal(planDnia(dane, '2030-02-05').tylkoMinimum, true);
   assert.equal(planDnia(dane, '2030-02-15').rodzaj, 'szkola');
   assert.equal(planDnia(dane, '2030-06-30').rodzaj, 'nieznany');
