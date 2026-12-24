@@ -1,0 +1,4 @@
+# Prywatne dane. To repozytorium jest publiczne.
+_prywatne/
+*.kopia.json
+.DS_Store
