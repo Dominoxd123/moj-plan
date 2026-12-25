@@ -116,7 +116,7 @@ export const ekranDzis = (m, otwarte) => `${nawigacja()}
   ${wstega(m)}
   <div class="kolumny ${m.pierwszeDni ? 'dwie' : ''}"><div>${dalej(m, otwarte)}${szkola(m, otwarte)}${przelaczniki(m)}${stopkaDnia(m)}</div>${m.pierwszeDni ? '' : `<div class="najpierw">${obszary(m)}</div>`}
     <div><section class="karta"><h2>Rutyny na ${m.czyDzis ? 'dziś' : 'ten dzień'}</h2>${rutyna(m.rano, otwarte.has('rano'))}${rutyna(m.wieczor, otwarte.has('wieczor'))}${m.pytanieSkory ? pytanieSkory() : ''}</section>
-    ${m.pierwszeDni || m.przyszly ? '' : `<section class="karta"><h2>Szybkie wpisy</h2>${wpisy(m)}</section>`}${sloik(m)}</div></div></div>
+    ${m.przyszly ? '' : `<section class="karta" data-szybkie tabindex="-1"><h2>Szybkie wpisy</h2>${m.pierwszeDni ? '<p class="podpis">Nieobowiązkowe, nie liczą się do planu. Z nich powstają wykresy i wnioski.</p>' : ''}${wpisy(m)}</section>`}${sloik(m)}</div></div></div>
 </main>`;
 
 export const ekranStartowy = (maWpisy) => `<main class="start"><div class="start-gora" data-gora></div><div class="start-tresc"><h1>Wgraj swój plan</h1>

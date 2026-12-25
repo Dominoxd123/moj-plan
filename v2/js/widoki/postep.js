@@ -110,7 +110,7 @@ const tabela = (m, otwarte) => {
 };
 const wykresy = (m, otwarte) => {
   const cele = m.godziny.filter((g) => g.tygodnie.some((t) => t.ile)), brak = [!m.sen.ile && 'Sen: wpisz rano, ile godzin spałeś.', !m.waga.punkty.length && 'Waga: wpisz pierwszy pomiar.', !cele.length && m.godziny.length && 'Godziny na cele: policzą się same z odhaczonych bloków.'].filter(Boolean);
-  const karty = [wykonanie(m), m.sen.ile && sen(m), m.waga.punkty.length && waga(m), cele.length && godziny(m, m.godziny), brak.length && `<section class="karta czeka-na-dane"><h2>Czeka na pierwszy wpis</h2><ul>${brak.map((b) => `<li>${b}</li>`).join('')}</ul><button class="przycisk" data-akcja="ekran" data-id="dzis">Wpisz na Dziś</button></section>`].filter(Boolean);
+  const karty = [wykonanie(m), m.sen.ile && sen(m), m.waga.punkty.length && waga(m), cele.length && godziny(m, m.godziny), brak.length && `<section class="karta czeka-na-dane"><h2>Czeka na pierwszy wpis</h2><ul>${brak.map((b) => `<li>${b}</li>`).join('')}</ul><button class="przycisk" data-akcja="doWpisow">Wpisz na Dziś</button></section>`].filter(Boolean);
   const srednie = [komorka('Dni z wpisem', m.ile), komorka('Sen', m.sen.ile ? `${pokazLiczbe(m.sen.srednia, 1)} h` : '–'), komorka('Waga', m.waga.punkty.length ? `${pokazLiczbe(m.waga.tygodnie.at(-1).srednia, 1)} kg` : '–')];
   return `${naglowek(m, { podpis: `${dataKrotko(m.od)} – ${dataKrotko(m.do > m.dzis ? m.dzis : m.do)}`, duza: m.procent.ile ? `${Math.round(m.procent.srednia)}<i>%</i>` : '–', opis: m.procent.ile ? `planu dnia, średnio ${ze(m.procent.ile)}` : 'średnia będzie po pierwszym zamkniętym dniu', komorki: srednie })}
   <div class="tresc"><div class="pasek-zakresu">${segment('zakres', 'Okres', ZAKRESY, m.zakres)}</div>

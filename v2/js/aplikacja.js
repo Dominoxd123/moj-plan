@@ -410,6 +410,16 @@ const akcje = {
     scrollTo(0, 0);
     korzen.querySelector('.menu [aria-current]').focus({ preventScroll: true });
   },
+  // Z wykresów prosto do pól na wagę, sen i nastrój, zawsze w dzisiejszym dniu.
+  doWpisow: () => {
+    ekran = 'dzis';
+    klucz = kluczDnia(zegar());
+    odRazu = true;
+    rysuj();
+    const karta = korzen.querySelector('[data-szybkie]');
+    karta.scrollIntoView({ block: 'center' });
+    karta.focus({ preventScroll: true });
+  },
 
   opoznienie: () => otworz({ rodzaj: 'opoznienie', ile: null }),
   ile: (b) => { o.ile = +b.dataset.v; rysujOkno(); },
